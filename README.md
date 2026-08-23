@@ -1,66 +1,100 @@
 [![Azure Static Web Apps CI/CD](https://github.com/Bryan-Cee/Bryan-Cee.github.io/actions/workflows/azure-static-web-apps-calm-cliff-020407010.yml/badge.svg?branch=main)](https://github.com/Bryan-Cee/Bryan-Cee.github.io/actions/workflows/azure-static-web-apps-calm-cliff-020407010.yml)
 
-## Bryce Cee's Portfolio
+# brycesweb.com
 
-Hey! I'm **Bryce**, a Software Engineer with a knack for turning design ideas into awesome interactive user interfaces and experiences. I've been in the engineering game for over half a decade and counting, right now, I'm making things happen as a **Software Engineer at Microsoft**.
+Bryce Cee’s personal site for writing and case studies about agent infrastructure,
+developer tooling, monorepo systems, and AI-assisted engineering.
 
-My job? Building tools that make life easier for engineers so they can create kickass, user-friendly products. I thrive on the sweet spot where design meets functionality.
+## Stack
 
-# EXPERIENCE
+- Astro with static output
+- Tailwind CSS
+- MDX content collections
+- Shiki syntax highlighting
+- Azure Static Web Apps
+- Cloudflare Web Analytics
 
-## Software Engineer at Microsoft East Africa, Kenya
+## Local development
 
-_March 2021 — Present_
+Node.js 22.12 or later is required.
 
-I currently work as a Software Engineer focused on improving the experience of other developers by building world-class tooling and improving the current workflows for better developer experience.
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-Technologies used: **Typescript/JavaScript, Bash, Kusto, Azure DevOps.**
+Use `npm run check` for Astro and TypeScript diagnostics, `npm run build` for the
+production build, and `npm run preview` to serve the generated `dist/` directory.
 
-## Frontend Developer at Swing Development, South Africa
+## Add a blog post
 
-_November 2020 — March 2021_
+Create an `.md` or `.mdx` file in `src/content/blog/`:
 
-In this role, I worked with a team to build a financial platform that helps people of color in the U.S.A. to manage their finances.
+```md
+---
+title: 'A specific, useful title'
+description: 'The search and social summary.'
+publishedAt: 2026-08-23
+tags:
+  - Agentic engineering
+draft: false
+---
 
-Technologies used: **React JS/Typescript.**
+Post content starts here.
+```
 
-## Software Development Engineer at Techno Brain Group, Kenya
+The schema is defined in `src/content.config.ts`. Published posts appear on the
+home page, writing index, article routes, sitemap, and RSS feed automatically.
 
-_October 2019 — February 2021_
+## Cloudflare Web Analytics
 
-Technologies used: **React JS/Typescript, C#, PowerShell.**
+1. Add `brycesweb.com` in **Cloudflare Dashboard → Web Analytics**.
+2. Copy the site token from the generated beacon snippet.
+3. Set `PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN` in `.env` for local builds.
+4. Add the same name as a GitHub Actions repository secret for production.
 
-### Achievements
+`BaseLayout.astro` emits the privacy-friendly beacon on every page when the token
+is configured. It does not use cookies, so this site does not need an analytics
+cookie banner.
 
-- I migrated a monolithic application that used Angular JS on the front end to a microservice architecture that used ReactJS making the application scalable and developer-friendly. This in turn improved the rate of feature completion by ~40%.
-- Introduce git conventions to the team that helped improve workflows increasing efficiency in software development.
+## Contact form and Gmail delivery
 
-## Full-stack Developer at RemoteMore, Berlin
+The contact page uses the Formspree Vanilla JS ESM integration and submits to
+form `xkjwapgd`. It shows field-level validation and success or error states
+without leaving the site. Its HTML `action` remains a no-JavaScript fallback,
+and a honeypot field provides baseline spam filtering.
 
-_February 2020 — July 2020_
+In the Formspree dashboard, keep `cheruiyotbryan@gmail.com` as the verified
+notification email. The form ID is public by design; Formspree owns email
+delivery and keeps Gmail credentials out of the repository and generated site.
 
-In this role, I worked with a team to build Compass, a product for ACELR8, a recruitment company based in Europe.
+## Azure Static Web Apps deployment
 
-Technologies used: **React JS/Typescript, Firebase.**
+The workflow at
+`.github/workflows/azure-static-web-apps-calm-cliff-020407010.yml` runs Astro
+checks, builds `dist/`, deploys pushes to `main`, and creates pull request preview
+environments.
 
-### Achievements:
+The existing Azure deployment token must remain available as the
+`AZURE_STATIC_WEB_APPS_API_TOKEN_CALM_CLIFF_020407010` repository secret.
 
-- I designed high-quality mock-ups for the product which impressed the client and were used to build the product we were working on.
-- I translated customer requirements and product goals into features and implemented them.
-- Optimized the web application and reduced load time by ~50%.
-- I introduced the team to the concept of constructive feedback which improved collaboration.
+## Configure brycesweb.com and managed SSL
 
-## Software Engineer at Andela, Kenya
+1. Open the Static Web App in the Azure portal and copy its generated hostname,
+   such as `<app-name>.azurestaticapps.net`.
+2. Open **Custom domains → Add → Custom domain on other DNS** and enter
+   `brycesweb.com`.
+3. Add the TXT validation record that Azure displays. Wait until Azure confirms
+   domain ownership.
+4. At the DNS provider, create a CNAME for the apex host (`@`) that targets the
+   generated Azure hostname. The provider must support CNAME flattening or an
+   equivalent ALIAS/ANAME record. In Cloudflare DNS, use a flattened `@` CNAME
+   and keep it **DNS only** during Azure validation.
+5. Complete the custom-domain wizard. Azure Static Web Apps provisions and
+   renews the managed TLS certificate without a separate certificate resource.
+6. Optionally add `www` as a second custom domain, with a CNAME to the generated
+   Azure hostname, then redirect it to the apex domain at the DNS or edge layer.
 
-_November 2018 — October 2019_
-
-Contributed to building Converge: An application for managing meeting rooms (bookings, resources, and usage) across Andela.
-
-Technologies used: **React JS, GraphQL, Apollo.**
-
-### Achievements:
-
-- I contributed to successfully completing and launching the Andela Meeting Rooms Management tool (CONVERGE) within the stated period and below the budget. I was part of the front-end team using GraphQL and ReactJS.
-- While leading a team in Rwanda, I mentored and trained the team on both back-end and front-end development as well as other important software design concepts such as optimization, caching, and UX/UI design among others which enabled the team to launch a product they were working on, in 3 months rather than the 4 months estimated period.
-
-[Website Link](https://brycesweb.com)
+Do not remove the generated Azure hostname or DNS validation records while the
+custom domain is active.

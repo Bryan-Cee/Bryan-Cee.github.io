@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content'
+import PostCard from '@/components/PostCard.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { sortPosts } from '@/utils/posts'
+
+const posts = sortPosts(await getCollection('blog', ({ data }) => !data.draft))
+const topics = [...new Set(posts.flatMap((post) => post.data.tags))].sort()
+---
+
+<BaseLayout
+  title="Writing"
+  description="Writing by Bryce Cee on agentic engineering, MCP, agent skills, monorepo infrastructure, and evaluation design."
+>
+  <section class="page-section">
+    <div class="site-shell writing-hero">
+      <div>
+        <p class="eyebrow">Writing</p>
+        <h1 class="section-heading">
+          Field notes on agents, infrastructure, and engineering leverage.
+        </h1>
+      </div>
+      <div>
+        <p class="section-intro">
+          Practical essays from work on coding-agent infrastructure and large
+          JavaScript systems. Written to make architecture choices easier to
+          reason about.
+        </p>
+        <a class="text-link rss-link" href="/rss.xml"
+          >Subscribe via RSS <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </div>
+  </section>
+
+  <section class="writing-section">
+    <div class="site-shell writing-layout">
+      <aside>
+        <p>Topics</p>
+        <ul>
+          {topics.map((topic) => <li class="tag">{topic}</li>)}
+        </ul>
+      </aside>
+      <div class="post-list">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .writing-hero {
+    display: grid;
+    grid-template-columns: 1.35fr 0.75fr;
+    align-items: end;
+    gap: clamp(3rem, 8vw, 7rem);
+  }
+
+  .rss-link {
+    margin-top: 1.25rem;
+  }
+
+  .writing-section {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .writing-layout {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 45rem);
+    justify-content: space-between;
+    gap: 4rem;
+  }
+
+  aside > p {
+    margin: 0 0 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  aside ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+  }
+
+  .post-list {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (max-width: 48rem) {
+    .writing-hero,
+    .writing-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .writing-layout {
+      gap: 3rem;
+    }
+  }
+</style>

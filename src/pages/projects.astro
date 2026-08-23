@@ -1,0 +1,57 @@
+---
+import ProjectCard from '@/components/ProjectCard.astro'
+import { projects } from '@/data/projects'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Projects"
+  description="Case studies in agent infrastructure, developer tooling, Kenyan fintech, and legal tech by Bryce Cee."
+>
+  <section class="page-section">
+    <div class="site-shell projects-hero">
+      <div>
+        <p class="eyebrow">Projects</p>
+        <h1 class="section-heading">
+          Systems work, explained through the problem it solves.
+        </h1>
+      </div>
+      <p class="section-intro">
+        A selection of infrastructure work and independent products. Internal
+        project details stay at the level I can discuss publicly; the
+        engineering decisions are the useful part.
+      </p>
+    </div>
+  </section>
+
+  <section class="projects-section">
+    <div class="site-shell project-list">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .projects-hero {
+    display: grid;
+    grid-template-columns: 1.3fr 0.75fr;
+    align-items: end;
+    gap: clamp(3rem, 8vw, 7rem);
+  }
+
+  .projects-section {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .project-list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 48rem) {
+    .projects-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

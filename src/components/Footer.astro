@@ -1,0 +1,73 @@
+---
+import { SITE } from '@/data/site'
+
+const year = new Date().getFullYear()
+---
+
+<footer>
+  <div class="site-shell footer-inner">
+    <div>
+      <p class="footer-name">{SITE.name}</p>
+      <p>Agent infrastructure, developer tooling, and ideas from Nairobi.</p>
+    </div>
+    <div class="footer-links">
+      <a href={SITE.github} rel="me">GitHub</a>
+      <a href={SITE.linkedin} rel="me">LinkedIn</a>
+      <a href="/rss.xml">RSS</a>
+      <a href={`mailto:${SITE.email}`}>Email</a>
+    </div>
+    <p class="copyright">© {year} {SITE.name}</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    align-items: start;
+    gap: 2rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .footer-name {
+    margin-bottom: 0.25rem;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  .copyright {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 44rem) {
+    .footer-inner {
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+    }
+  }
+</style>

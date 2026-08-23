@@ -1,0 +1,203 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="About"
+  description="Bryce Cee’s path from product engineering to agent infrastructure and developer tooling at Microsoft."
+>
+  <section class="page-section">
+    <div class="site-shell about-hero">
+      <div>
+        <p class="eyebrow">About</p>
+        <h1 class="section-heading">
+          I work on the layer between ambitious tools and daily engineering
+          reality.
+        </h1>
+      </div>
+      <p class="section-intro">
+        I’m a software engineer at Microsoft in Nairobi. My focus is the
+        infrastructure, standards, and evaluation work that lets AI agents
+        operate inside a large, complex codebase.
+      </p>
+    </div>
+  </section>
+
+  <section class="story-section">
+    <div class="site-shell story-grid">
+      <aside>
+        <img
+          src="/static/images/bryce-portrait.webp"
+          alt="Portrait of Bryce Cee"
+          width="899"
+          height="1200"
+          loading="eager"
+        />
+        <dl>
+          <div>
+            <dt>Based in</dt>
+            <dd>Nairobi, Kenya</dd>
+          </div>
+          <div>
+            <dt>Working at</dt>
+            <dd>Microsoft</dd>
+          </div>
+          <div>
+            <dt>Interested in</dt>
+            <dd>Agent infrastructure, developer tools, fintech</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <div class="prose story-copy">
+        <h2>From products to the systems behind them</h2>
+        <p>
+          I started in product engineering, building web applications across
+          teams in Kenya, South Africa, and Europe. That work taught me that the
+          quality of a product depends heavily on the systems behind the
+          product: feedback loops, build speed, codebase boundaries, and the
+          tools engineers trust every day.
+        </p>
+        <p>
+          At Techno Brain, I helped move a legacy AngularJS application toward a
+          React-based service architecture. The migration improved the team’s
+          rate of feature delivery by about 40%. At RemoteMore, performance work
+          cut a product’s load time by about half. Those projects moved my
+          attention from isolated features toward engineering leverage.
+        </p>
+
+        <h2>Developer infrastructure at monorepo scale</h2>
+        <p>
+          I joined Microsoft in 2021 and now work inside a large JavaScript
+          monorepo at M365 scale. My work covers monorepo build tooling, CI and
+          testing migrations, developer workflows, and the systems teams use to
+          understand what changed and why.
+        </p>
+        <p>
+          As coding agents became part of that environment, the same
+          infrastructure questions became more urgent. How should repository
+          guidance be scoped? When is an MCP server the correct capability
+          boundary? What belongs in a skill? How do we evaluate a prompt or tool
+          change without grading style instead of outcomes?
+        </p>
+        <p>
+          I now spend much of my time on those questions: AGENTS.md standards,
+          Copilot CLI and Claude Code tooling, MCP and skill benchmarks,
+          scenario-based evals, LLM-judge design, and the CI plumbing needed to
+          make all of it repeatable.
+        </p>
+
+        <h2>Why this work matters to me</h2>
+        <p>
+          I care about tools that make engineers more capable without hiding the
+          system from them. Good agent infrastructure should be inspectable,
+          measurable, and easy to remove when it is not helping. It should
+          respect repository boundaries and give a team better evidence, not
+          more ceremony.
+        </p>
+        <p>
+          Outside work, I build finance and legal-tech experiments for Kenya.
+          I’m especially interested in turning mobile-money transaction records
+          into useful personal finance data and in making legal information
+          easier to navigate without overstating what software can safely do.
+        </p>
+        <p>
+          Away from a screen, I spend time on investing, strength training, and
+          photography. They are different practices, but each rewards
+          consistency, patient feedback, and a good eye for signal.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr;
+    align-items: end;
+    gap: clamp(3rem, 8vw, 7rem);
+  }
+
+  .about-hero .section-intro {
+    margin-bottom: 0.35rem;
+  }
+
+  .story-section {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 43rem);
+    justify-content: space-between;
+    gap: clamp(3rem, 10vw, 8rem);
+  }
+
+  aside {
+    align-self: start;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    object-fit: cover;
+  }
+
+  dl {
+    margin: 1.75rem 0 0;
+  }
+
+  dl div {
+    border-top: 1px solid var(--line);
+    padding-block: 0.9rem;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .story-copy h2:first-child {
+    margin-top: 0;
+  }
+
+  @media (max-width: 50rem) {
+    .about-hero,
+    .story-grid {
+      grid-template-columns: 1fr;
+    }
+
+    aside {
+      display: grid;
+      grid-template-columns: minmax(10rem, 16rem) 1fr;
+      gap: 1.5rem;
+    }
+
+    dl {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    aside {
+      display: block;
+    }
+
+    dl {
+      margin-top: 1.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,135 @@
+---
+import { NAV_ITEMS } from '@/data/site'
+import ThemeToggle from './ThemeToggle.astro'
+
+const currentPath = Astro.url.pathname
+
+function isCurrent(href: string): boolean {
+  return currentPath === href || currentPath.startsWith(href)
+}
+---
+
+<header class="site-header">
+  <div class="site-shell header-inner">
+    <a class="wordmark" href="/" aria-label="Bryce Cee, home">
+      <span aria-hidden="true">BC</span>
+      <span class="wordmark-name">Bryce Cee</span>
+    </a>
+
+    <div class="nav-group">
+      <nav aria-label="Primary navigation">
+        <ul>
+          {
+            NAV_ITEMS.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    background: color-mix(in srgb, var(--canvas) 88%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  .header-inner {
+    display: flex;
+    min-height: 4.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .wordmark > span:first-child {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 0.4rem;
+    background: var(--ink);
+    color: var(--canvas);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-group,
+  nav ul {
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-group {
+    gap: 1.1rem;
+  }
+
+  nav ul {
+    margin: 0;
+    padding: 0;
+    gap: clamp(0.8rem, 2.5vw, 1.8rem);
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  @media (max-width: 48rem) {
+    .header-inner {
+      min-height: auto;
+      padding-block: 0.8rem;
+    }
+
+    .wordmark-name {
+      display: none;
+    }
+
+    nav {
+      max-width: calc(100vw - 7rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    nav ul {
+      width: max-content;
+    }
+  }
+</style>
