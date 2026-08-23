@@ -6,26 +6,28 @@ const year = new Date().getFullYear()
 
 <footer>
   <div class="site-shell footer-inner">
-    <div>
-      <p class="footer-name">{SITE.name}</p>
-      <p>Agent infrastructure, developer tooling, and ideas from Nairobi.</p>
+    <div class="footer-signal">
+      <p><span>bryce@web</span>:~$ building reliable agent systems</p>
+      <p class="footer-location">Nairobi, Kenya · UTC+3</p>
     </div>
     <div class="footer-links">
-      <a href={SITE.github} rel="me">GitHub</a>
-      <a href={SITE.linkedin} rel="me">LinkedIn</a>
-      <a href="/rss.xml">RSS</a>
-      <a href={`mailto:${SITE.email}`}>Email</a>
+      <a href={SITE.github} rel="me">github ↗</a>
+      <a href={SITE.linkedin} rel="me">linkedin ↗</a>
+      <a href="/rss.xml">rss.xml</a>
+      <a href={`mailto:${SITE.email}`}>email</a>
     </div>
-    <p class="copyright">© {year} {SITE.name}</p>
+    <p class="copyright">© {year}</p>
   </div>
 </footer>
 
 <style>
   footer {
-    border-top: 1px solid var(--line);
-    padding-block: 2.5rem;
-    color: var(--muted);
-    font-size: 0.875rem;
+    border-top: 1px solid var(--border-soft);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    padding-block: 2rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
   }
 
   .footer-inner {
@@ -39,10 +41,12 @@ const year = new Date().getFullYear()
     margin: 0;
   }
 
-  .footer-name {
-    margin-bottom: 0.25rem;
-    color: var(--ink);
-    font-weight: 700;
+  .footer-signal span {
+    color: var(--teal);
+  }
+
+  .footer-location {
+    margin-top: 0.35rem;
   }
 
   .footer-links {
@@ -52,22 +56,18 @@ const year = new Date().getFullYear()
   }
 
   a {
-    color: var(--muted);
+    color: var(--text-dim);
     text-decoration: none;
   }
 
   a:hover {
-    color: var(--accent);
-  }
-
-  .copyright {
-    white-space: nowrap;
+    color: var(--teal);
   }
 
   @media (max-width: 44rem) {
     .footer-inner {
       grid-template-columns: 1fr;
-      gap: 1.4rem;
+      gap: 1.2rem;
     }
   }
 </style>

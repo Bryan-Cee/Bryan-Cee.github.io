@@ -5,15 +5,9 @@
   title="Switch color theme"
   data-theme-toggle
 >
-  <svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="3.5"></circle>
-    <path
-      d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-    ></path>
-  </svg>
-  <svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24">
-    <path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"></path>
-  </svg>
+  <span aria-hidden="true">theme:</span>
+  <span class="theme-label theme-label--dark">dark</span>
+  <span class="theme-label theme-label--light">light</span>
 </button>
 
 <script>
@@ -22,52 +16,48 @@
   )
 
   themeToggle?.addEventListener('click', () => {
-    const shouldUseDark = !document.documentElement.classList.contains('dark')
-    document.documentElement.classList.toggle('dark', shouldUseDark)
-    document.documentElement.style.colorScheme = shouldUseDark
-      ? 'dark'
-      : 'light'
-    localStorage.setItem('theme', shouldUseDark ? 'dark' : 'light')
+    const shouldUseLight = !document.documentElement.classList.contains('light')
+    document.documentElement.classList.toggle('light', shouldUseLight)
+    document.documentElement.classList.toggle('dark', !shouldUseLight)
+    document.documentElement.style.colorScheme = shouldUseLight
+      ? 'light'
+      : 'dark'
+    localStorage.setItem('theme', shouldUseLight ? 'light' : 'dark')
   })
 </script>
 
 <style>
   .theme-toggle {
-    display: inline-grid;
-    width: 2.5rem;
-    height: 2.5rem;
+    display: inline-flex;
     cursor: pointer;
-    place-items: center;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--muted);
+    align-items: center;
+    gap: 0.35rem;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: transparent;
+    padding: 0.25rem 0 0.25rem 1rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
   }
 
   .theme-toggle:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    color: var(--text);
   }
 
-  svg {
-    grid-area: 1 / 1;
-    width: 1.1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
+  .theme-label {
+    color: var(--teal);
   }
 
-  .moon-icon {
+  .theme-label--light {
     display: none;
   }
 
-  :global(:root.dark) .sun-icon {
+  :global(:root.light) .theme-label--dark {
     display: none;
   }
 
-  :global(:root.dark) .moon-icon {
-    display: block;
+  :global(:root.light) .theme-label--light {
+    display: inline;
   }
 </style>

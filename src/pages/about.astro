@@ -9,7 +9,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
   <section class="page-section">
     <div class="site-shell about-hero">
       <div>
-        <p class="eyebrow">About</p>
+        <p class="eyebrow">about.profile</p>
         <h1 class="section-heading">
           I work on the layer between ambitious tools and daily engineering
           reality.
@@ -35,15 +35,15 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
         />
         <dl>
           <div>
-            <dt>Based in</dt>
+            <dt>location</dt>
             <dd>Nairobi, Kenya</dd>
           </div>
           <div>
-            <dt>Working at</dt>
+            <dt>employer</dt>
             <dd>Microsoft</dd>
           </div>
           <div>
-            <dt>Interested in</dt>
+            <dt>focus</dt>
             <dd>Agent infrastructure, developer tools, fintech</dd>
           </div>
         </dl>
@@ -124,7 +124,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
   }
 
   .story-section {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border-soft);
     padding-block: clamp(4rem, 8vw, 7rem);
   }
 
@@ -142,8 +142,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
   img {
     width: 100%;
     aspect-ratio: 3 / 4;
-    border: 1px solid var(--line);
-    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
     object-fit: cover;
   }
 
@@ -152,22 +152,25 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
   }
 
   dl div {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
     padding-block: 0.9rem;
   }
 
   dt {
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    color: var(--amber);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: lowercase;
   }
 
   dd {
     margin: 0.25rem 0 0;
-    font-size: 0.9rem;
-    font-weight: 600;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
   }
 
   .story-copy h2:first-child {

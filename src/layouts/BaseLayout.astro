@@ -68,12 +68,12 @@ const pageStructuredData = structuredData ?? defaultStructuredData
     <meta name="description" content={description} />
     <meta
       name="theme-color"
-      content="#0d1210"
+      content="#0A0E13"
       media="(prefers-color-scheme: dark)"
     />
     <meta
       name="theme-color"
-      content="#f7f8f5"
+      content="#F7F5F1"
       media="(prefers-color-scheme: light)"
     />
     <link rel="canonical" href={canonicalUrl} />
@@ -117,13 +117,10 @@ const pageStructuredData = structuredData ?? defaultStructuredData
 
     <script is:inline>
       const storedTheme = localStorage.getItem('theme')
-      const prefersDark = window.matchMedia(
-        '(prefers-color-scheme: dark)',
-      ).matches
-      const useDark =
-        storedTheme === 'dark' || (storedTheme === null && prefersDark)
-      document.documentElement.classList.toggle('dark', useDark)
-      document.documentElement.style.colorScheme = useDark ? 'dark' : 'light'
+      const useLight = storedTheme === 'light'
+      document.documentElement.classList.toggle('light', useLight)
+      document.documentElement.classList.toggle('dark', !useLight)
+      document.documentElement.style.colorScheme = useLight ? 'light' : 'dark'
     </script>
     <script
       is:inline
@@ -159,10 +156,12 @@ const pageStructuredData = structuredData ?? defaultStructuredData
     top: 0.75rem;
     left: 0.75rem;
     transform: translateY(-200%);
-    border-radius: 0.35rem;
-    background: var(--ink);
+    border-radius: 3px;
+    background: var(--teal);
     padding: 0.6rem 0.9rem;
-    color: var(--canvas);
+    color: #07120f;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-weight: 700;
     text-decoration: none;
   }
