@@ -20,6 +20,8 @@ const { project } = Astro.props
       project.href && (
         <a
           href={project.href}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label={`${project.linkLabel ?? 'View project'}: ${project.title}`}
         >
           ↗
