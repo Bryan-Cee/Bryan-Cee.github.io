@@ -45,8 +45,9 @@ export default function Projects(): ReactElement {
       >
         <h2 id="platform-title">Developer platforms</h2>
         <p className="reading-width">
-          Selected Microsoft contributions, described at a high level. Internal
-          code, project identifiers, and measurements are not published.
+          Independent developer tools and reviewed Microsoft contributions.
+          Microsoft summaries use approved descriptions and aggregate outcomes,
+          without internal code, links, or project identifiers.
         </p>
         <div className="platform-notes">
           {projects
@@ -59,7 +60,9 @@ export default function Projects(): ReactElement {
                 </h3>
                 <p>{project.summary}</p>
                 <Link className="text-link" to={`/projects/${project.slug}/`}>
-                  Read the work note
+                  {project.context === 'microsoft'
+                    ? 'Read the work note'
+                    : 'Explore the project'}
                 </Link>
               </article>
             ))}

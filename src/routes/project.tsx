@@ -8,6 +8,7 @@ import {
 import { getProject, type Project } from '../data/projects'
 import { SITE } from '../data/site'
 import { pageMetadata } from '../lib/seo'
+import { WebsiteLink } from '../components/WebsiteLink'
 
 export function loader({ params }: LoaderFunctionArgs): Project {
   const project = getProject(params.slug)
@@ -38,16 +39,19 @@ export default function ProjectPage(): ReactElement {
         <p>{project.summary}</p>
         <div className="actions">
           {project.href && (
-            <a className="button" href={project.href}>
+            <WebsiteLink className="button" href={project.href}>
               {project.slug === 'travel-fx'
                 ? 'View the release'
                 : 'Visit the project'}
-            </a>
+            </WebsiteLink>
           )}
           {project.repository && (
-            <a className="button button-secondary" href={project.repository}>
+            <WebsiteLink
+              className="button button-secondary"
+              href={project.repository}
+            >
               View source
-            </a>
+            </WebsiteLink>
           )}
         </div>
       </header>
@@ -80,10 +84,10 @@ export default function ProjectPage(): ReactElement {
               <p>{section.body}</p>
             </section>
           ))}
-          {project.kind === 'platform' && (
+          {project.context === 'microsoft' && (
             <p className="disclosure-note">
-              An anonymized work note. Only a high-level account is shared here;
-              no internal artifacts or performance metrics are published.
+              A reviewed Microsoft work summary. Only approved descriptions and
+              aggregate outcomes are shared; internal artifacts remain private.
             </p>
           )}
         </div>

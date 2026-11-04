@@ -1,5 +1,6 @@
 export const SITE = {
   name: 'Bryce Cee',
+  fullName: 'Brian Cheruiyot',
   title: 'Bryce Cee - Frontend and developer platform engineer',
   description:
     'Software engineer building frontend products and developer platforms. Explore independent projects, selected Microsoft work, and engineering writing.',

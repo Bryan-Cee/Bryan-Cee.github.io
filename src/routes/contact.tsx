@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { Link } from 'react-router'
 import { SITE } from '../data/site'
 import { pageMetadata } from '../lib/seo'
+import { WebsiteLink } from '../components/WebsiteLink'
 
 export function meta(): ReturnType<typeof pageMetadata> {
   return pageMetadata(
@@ -33,9 +34,9 @@ export default function Contact(): ReactElement {
         <Link className="button button-secondary" to="/resume/">
           View résumé
         </Link>
-        <a className="text-link" href={SITE.linkedin}>
+        <WebsiteLink className="text-link" href={SITE.linkedin}>
           Find me on LinkedIn
-        </a>
+        </WebsiteLink>
       </div>
     </section>
   )

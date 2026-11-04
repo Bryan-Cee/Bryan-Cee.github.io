@@ -3,6 +3,7 @@ export type Project = {
   title: string
   summary: string
   kind: 'product' | 'platform'
+  context: 'independent' | 'microsoft'
   status: string
   role: string
   focus: readonly string[]
@@ -19,6 +20,7 @@ export const projects: readonly Project[] = [
     summary:
       'A card-game platform that brings people together around one phone.',
     kind: 'product',
+    context: 'independent',
     status: 'In development',
     role: 'Solo creator',
     focus: ['Product design', 'Frontend development', 'Group play'],
@@ -48,6 +50,7 @@ export const projects: readonly Project[] = [
     summary:
       'Everyday developer utilities in a focused, browser-based workspace.',
     kind: 'product',
+    context: 'independent',
     status: 'Public project',
     role: 'Independent project',
     focus: ['React', 'Vite', 'Developer experience'],
@@ -78,11 +81,16 @@ export const projects: readonly Project[] = [
     summary:
       'A personal finance tracker for keeping accounts and spending in view.',
     kind: 'product',
+    context: 'independent',
     status: 'Independent project',
     role: 'Product development',
     focus: ['React', 'TypeScript', 'Personal finance'],
     href: 'https://finexapp.vercel.app',
     repository: 'https://github.com/Bryan-Cee/finexapp',
+    image: {
+      src: '/images/finexapp.png',
+      alt: 'Finexapp screenshot placeholder; a real screenshot will replace this image',
+    },
     sections: [
       {
         title: 'Make the everyday picture clearer',
@@ -104,11 +112,16 @@ export const projects: readonly Project[] = [
     summary:
       'An offline-friendly currency converter with explicit rules for rates and precision.',
     kind: 'product',
+    context: 'independent',
     status: 'Android release available',
     role: 'Independent project',
     focus: ['React Native', 'TypeScript', 'Offline state'],
     href: 'https://github.com/Bryan-Cee/travel-fx/releases/latest',
     repository: 'https://github.com/Bryan-Cee/travel-fx',
+    image: {
+      src: '/images/travel-fx.png',
+      alt: 'Travel FX screenshot placeholder; a real screenshot will replace this image',
+    },
     sections: [
       {
         title: 'Useful without a fresh connection',
@@ -125,18 +138,49 @@ export const projects: readonly Project[] = [
     ],
   },
   {
+    slug: 'ts-semver-detector',
+    title: 'TypeScript semver detector',
+    summary:
+      'A personal, work-in-progress CLI that compares TypeScript declaration files and suggests semantic-version changes.',
+    kind: 'platform',
+    context: 'independent',
+    status: 'In development',
+    role: 'Creator',
+    focus: ['TypeScript compiler APIs', 'Static analysis', 'Developer tooling'],
+    repository: 'https://github.com/Bryan-Cee/ts-semver-detector',
+    sections: [
+      {
+        title: 'A personal response to a developer problem',
+        body: 'I created ts-semver-detector before an AI-assisted solution existed for the version-suggestion problem I was exploring at Microsoft. The public project was a way to make similar benefits available to other developers, without making it part of the Microsoft implementation.',
+      },
+      {
+        title: 'Static analysis, not runtime AI',
+        body: 'The CLI uses TypeScript compiler APIs to inspect exported declarations in old and new .d.ts files. Rules compare interfaces, types, functions, classes, and other declarations, then produce change reports and a suggested major, minor, or patch increment. The suggestions are not a proof of complete behavioral compatibility.',
+      },
+      {
+        title: 'A separate path from the Microsoft feature',
+        body: 'For the Microsoft workflow, an AI-assisted approach was the better fit. I owned that feature from design through implementation, testing, and validation. This public CLI remained a separate personal project: it did not go into production and is still a work in progress.',
+      },
+      {
+        title: 'What the experiment taught me',
+        body: 'The project helped me learn to use AI effectively when writing larger codebases, alongside the static-analysis work itself. AI assistance was part of my development process; the public tool makes its version recommendations through compiler analysis and rules.',
+      },
+    ],
+  },
+  {
     slug: 'build-checks',
     title: 'Independent build checks',
     summary:
-      'Migrated build checks into a dependency-aware pipeline so independent tasks could run in parallel.',
+      'Moved post-build validation and packaging into a dependency-aware graph, reducing average PR build time by approximately 8.3% against a 30-minute reference build.',
     kind: 'platform',
+    context: 'microsoft',
     status: 'Selected Microsoft work',
     role: 'Build tooling contribution',
     focus: ['Developer experience', 'Build workflows'],
     sections: [
       {
         title: 'My contribution',
-        body: 'Migrated build checks into a dependency-aware pipeline so independent tasks could run in parallel.',
+        body: 'I migrated post-build validation and packaging into a dependency-aware build graph so independent tasks could run in parallel. The average PR-build time reduction was approximately 8.3% when expressed against a 30-minute reference build.',
       },
       {
         title: 'The engineering concern',
@@ -148,15 +192,16 @@ export const projects: readonly Project[] = [
     slug: 'test-runner-migration',
     title: 'A careful test runner migration',
     summary:
-      'Piloted a Jest-to-Vitest migration, checking workflow compatibility before broader adoption.',
+      'Led a 15-package Jest-to-Vitest pilot within a 4,000+ package monorepo, with approximately 4x faster test execution and compatibility checks before broader adoption.',
     kind: 'platform',
+    context: 'microsoft',
     status: 'Selected Microsoft work',
     role: 'Migration pilot',
     focus: ['Testing', 'Developer workflows'],
     sections: [
       {
         title: 'My contribution',
-        body: 'Piloted a Jest-to-Vitest migration, checking workflow compatibility before broader adoption.',
+        body: 'I led a Jest-to-Vitest migration pilot across 15 packages within a monorepo of more than 4,000 packages. The pilot delivered approximately 4x faster test execution while checking compatibility with existing workflows. The pilot scope is distinct from the total size of the monorepo.',
       },
       {
         title: 'The engineering concern',

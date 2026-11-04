@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Link } from 'react-router'
 import { SITE } from '../data/site'
+import { WebsiteLink } from './WebsiteLink'
 
 export function SiteFooter(): ReactElement {
   return (
@@ -13,8 +14,8 @@ export function SiteFooter(): ReactElement {
           <p>Frontend products. Developer platforms.</p>
         </div>
         <nav aria-label="Footer navigation">
-          <a href={SITE.github}>GitHub</a>
-          <a href={SITE.linkedin}>LinkedIn</a>
+          <WebsiteLink href={SITE.github}>GitHub</WebsiteLink>
+          <WebsiteLink href={SITE.linkedin}>LinkedIn</WebsiteLink>
           <a href="/rss.xml">RSS</a>
           <Link to="/contact/">Contact</Link>
         </nav>

@@ -38,15 +38,37 @@ uses the environment's configured registry; no global npm setting is changed.
 - `src/data/site.ts` contains identity, canonical domain, and contact links.
 - `src/content/blog/` contains Markdown and MDX articles.
 - `RESUME.md` is the master résumé, rendered at `/resume/` with print styles.
-- `public/images/` contains real screenshots of public project interfaces.
+- `public/images/` contains project screenshots and clearly labeled placeholders.
 - [Recruiter website research](docs/recruiter-website-research.md) records the
   evidence, sources, design recommendations, and research limits.
 - [Article recommendations](docs/article-recommendations.md) contains six article
   plans for future writing, not published blog posts.
 
-Microsoft work notes intentionally contain no internal links, code, project
-identifiers, or metrics. Do not copy raw research into public content. Review
-each new employer-related statement for accuracy and disclosure authorization.
+Microsoft work notes use approved descriptions and aggregate outcomes, without
+internal links, code, or project identifiers. Do not copy raw research into
+public content. Review each new employer-related statement for accuracy and
+disclosure authorization. The 8.3% average-build and 6.7% P90 improvements are
+separate measures, each expressed against the supplied 30-minute reference build;
+they are not summed.
+
+### Replace screenshot placeholders
+
+The Finexapp and Travel FX images are labeled placeholders, not actual app UI.
+In your editor, replace these files with real PNG screenshots:
+
+- `public/images/finexapp.png`
+- `public/images/travel-fx.png`
+
+Keep the 1200-by-800 image dimensions to match the current rendering attributes.
+Their paths and alternative text are in `src/data/projects.ts`, under the
+`finexapp` and `travel-fx` entries. After replacing the files, update the
+alternative text so it describes the real interface rather than a placeholder.
+The images appear on the Work page and the individual project pages.
+
+The CV uses `RESUME.md` as its master and prints in a two-page layout. External
+web links use `WebsiteLink` so project buttons, source links, social links, and
+Markdown links open a new tab with `noopener noreferrer`. Internal links and
+email links keep their existing behavior.
 
 ### Publish an article
 

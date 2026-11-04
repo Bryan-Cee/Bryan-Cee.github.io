@@ -97,6 +97,9 @@ test('mobile layout, keyboard focus, and automated accessibility checks', async 
   for (const path of [
     '/',
     '/projects/',
+    '/projects/ts-semver-detector/',
+    '/projects/finexapp/',
+    '/projects/travel-fx/',
     '/about/',
     '/writing/',
     articlePath,
@@ -124,15 +127,157 @@ test('mobile layout, keyboard focus, and automated accessibility checks', async 
   await expect(page.locator('main')).toBeFocused()
 })
 
-test('the resume prints as one page without site navigation', async ({
+test('the official-name CV prints as two pages without site navigation', async ({
   page,
 }) => {
   await page.goto('/resume/')
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.site-header')).toBeHidden()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bryce Cee')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Brian Cheruiyot',
+  )
   const pdf = await page.pdf({ format: 'A4' })
-  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2)
+})
+
+test('official identity and detailed career history are visible', async ({
+  page,
+}) => {
+  await page.goto('/about/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Brian Cheruiyot',
+  )
+  await expect(
+    page.getByText('I also go by Bryce Cee.', { exact: false }),
+  ).toBeVisible()
+  await page.goto('/resume/')
+  const resume = page.locator('.resume')
+  await expect(resume.getByRole('heading', { level: 1 })).toHaveText(
+    'Brian Cheruiyot',
+  )
+  await expect(
+    resume.getByRole('heading', { name: 'Selected Projects', exact: true }),
+  ).toHaveCount(0)
+  await expect(
+    resume.getByRole('heading', { name: /Swing Development, through Appy/ }),
+  ).toBeVisible()
+  await expect(resume).not.toContainText('Feb 2022')
+  await expect(resume).toContainText('8.3% against a 30-minute reference build')
+  await expect(resume).toContainText('6.7% against a 30-minute reference build')
+  await expect(resume).toContainText('Redux Toolkit')
+  await expect(resume).toContainText('University of Nairobi')
+})
+
+test('the public semver project is separate from Microsoft production work', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/projects/ts-semver-detector/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'TypeScript semver detector',
+  )
+  await expect(page.getByText('In development', { exact: true })).toBeVisible()
+  await expect(page.locator('.prose')).toContainText(
+    'did not go into production',
+  )
+  await expect(page.locator('.disclosure-note')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /View source/ })).toHaveAttribute(
+    'href',
+    'https://github.com/Bryan-Cee/ts-semver-detector',
+  )
+  expect(await (await request.get('/sitemap.xml')).text()).toContain(
+    'https://iamcee.com/projects/ts-semver-detector/',
+  )
+})
+
+test('requested screenshot placeholders load on the project pages', async ({
+  page,
+  request,
+}) => {
+  for (const [slug, name] of [
+    ['finexapp', 'Finexapp'],
+    ['travel-fx', 'Travel FX'],
+  ]) {
+    await page.goto(`/projects/${slug}/`)
+    const image = page.getByRole('img', {
+      name: new RegExp(`${name} screenshot placeholder`),
+    })
+    await expect(image).toBeVisible()
+    await expect
+      .poll(() =>
+        image.evaluate(
+          (element) =>
+            element instanceof HTMLImageElement &&
+            element.complete &&
+            element.naturalWidth === 1200 &&
+            element.naturalHeight === 800,
+        ),
+      )
+      .toBe(true)
+    const response = await request.get(`/images/${slug}.png`)
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['content-type']).toContain('image/png')
+  }
+})
+
+test('external project buttons open a safe new tab without leaving the portfolio', async ({
+  page,
+  context,
+}) => {
+  await context.route('https://devkit-box.vercel.app/**', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<title>Project destination</title>',
+    }),
+  )
+  await context.route('https://github.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<title>Source destination</title>',
+    }),
+  )
+  await page.goto('/projects/devkit/')
+  for (const name of [/Visit the project/, /View source/]) {
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.getByRole('link', { name }).click(),
+    ])
+    await popup.waitForLoadState()
+    expect(await popup.evaluate(() => window.opener === null)).toBe(true)
+    await expect(page).toHaveURL('/projects/devkit/')
+    await popup.close()
+  }
+  for (const path of ['/resume/', '/contact/', articlePath]) {
+    await page.goto(path)
+    const external = await page.locator('a[href]').evaluateAll((anchors) =>
+      anchors.flatMap((anchor) => {
+        const href = anchor.getAttribute('href')
+        if (!href) return []
+        const url = new URL(href, window.location.href)
+        if (
+          !['http:', 'https:'].includes(url.protocol) ||
+          [window.location.hostname, 'iamcee.com'].includes(url.hostname)
+        )
+          return []
+        return [
+          {
+            target: anchor.getAttribute('target'),
+            rel: anchor.getAttribute('rel'),
+          },
+        ]
+      }),
+    )
+    expect(external.length).toBeGreaterThan(0)
+    for (const link of external) {
+      expect(link.target).toBe('_blank')
+      expect(link.rel?.split(/\s+/)).toEqual(
+        expect.arrayContaining(['noopener', 'noreferrer']),
+      )
+    }
+  }
+  await expect(
+    page.getByRole('link', { name: 'All articles', exact: true }),
+  ).not.toHaveAttribute('target', '_blank')
 })
 
 test('public build contains no retired tracking or internal research links', async () => {

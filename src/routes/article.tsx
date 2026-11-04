@@ -12,6 +12,7 @@ import type { PostMetadata } from '../lib/post-metadata'
 import { formatDate } from '../lib/posts'
 import { readPublishedPosts } from '../lib/posts.server'
 import { pageMetadata } from '../lib/seo'
+import { WebsiteLink } from '../components/WebsiteLink'
 
 function CodeBlock(props: ComponentPropsWithoutRef<'pre'>): ReactElement {
   return <pre {...props} tabIndex={0} />
@@ -85,7 +86,9 @@ export default function ArticleLayout(): ReactElement {
         </ul>
       </header>
       <div className="prose article-content">
-        <MDXProvider components={{ pre: CodeBlock, table: ArticleTable }}>
+        <MDXProvider
+          components={{ a: WebsiteLink, pre: CodeBlock, table: ArticleTable }}
+        >
           <Outlet />
         </MDXProvider>
       </div>

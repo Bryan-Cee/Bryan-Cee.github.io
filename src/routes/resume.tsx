@@ -1,11 +1,14 @@
 import type { ReactElement } from 'react'
+import { MDXProvider } from '@mdx-js/react'
 import ResumeContent from '../../RESUME.md'
 import { pageMetadata } from '../lib/seo'
+import { WebsiteLink } from '../components/WebsiteLink'
+import { SITE } from '../data/site'
 
 export function meta(): ReturnType<typeof pageMetadata> {
   return pageMetadata(
-    'Résumé',
-    'Experience, selected projects, and skills across developer platforms and frontend development. Print or save Bryce Cee’s résumé as a PDF.',
+    `${SITE.fullName} - CV`,
+    `The CV of ${SITE.fullName}: Microsoft developer-platform engineering, frontend product work, selected projects, and education. Print or save a two-page PDF.`,
     '/resume/',
   )
 }
@@ -14,7 +17,7 @@ export default function Resume(): ReactElement {
   return (
     <div className="shell resume-page">
       <div className="resume-tools">
-        <p>A focused view of my experience. Print or save a PDF for later.</p>
+        <p>My experience in detail. Print or save a two-page CV for later.</p>
         <button
           className="button button-secondary"
           type="button"
@@ -24,7 +27,9 @@ export default function Resume(): ReactElement {
         </button>
       </div>
       <article className="resume prose">
-        <ResumeContent />
+        <MDXProvider components={{ a: WebsiteLink }}>
+          <ResumeContent />
+        </MDXProvider>
       </article>
     </div>
   )

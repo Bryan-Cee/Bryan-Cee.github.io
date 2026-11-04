@@ -14,7 +14,8 @@ export function meta(): ReturnType<typeof pageMetadata> {
       'script:ld+json': {
         '@context': 'https://schema.org',
         '@type': 'Person',
-        name: SITE.name,
+        name: SITE.fullName,
+        alternateName: SITE.name,
         url: SITE.url,
         jobTitle: 'Software Engineer II',
         worksFor: { '@type': 'Organization', name: 'Microsoft' },
@@ -97,32 +98,73 @@ export default function Home(): ReactElement {
             <article>
               <h3>Developer platforms</h3>
               <p>
-                At Microsoft, I work on the build and test workflows engineers
-                use to change complex codebases.
+                At Microsoft, I build developer platforms for a large JavaScript
+                monorepo. My work spans test infrastructure, dependency-aware
+                builds, AI-assisted development, and CI reliability reporting
+                backed by Kusto.
               </p>
               <ul className="work-links">
                 <li>
-                  <Link to="/projects/build-checks/">
-                    Making independent build checks run in parallel
-                  </Link>
+                  <strong>Test infrastructure.</strong> I led a{' '}
+                  <Link to="/projects/test-runner-migration/">
+                    15-package Jest-to-Vitest pilot
+                  </Link>{' '}
+                  within a 4,000+ package monorepo, with approximately 4x faster
+                  test execution and compatibility checks before wider adoption.
                 </li>
                 <li>
-                  <Link to="/projects/test-runner-migration/">
-                    Piloting a test runner migration with compatibility in mind
-                  </Link>
+                  <strong>Build feedback.</strong> Moving{' '}
+                  <Link to="/projects/build-checks/">
+                    post-build work into a dependency-aware graph
+                  </Link>{' '}
+                  reduced average PR build time by approximately 8.3% against a
+                  30-minute reference build.
+                </li>
+                <li>
+                  <strong>AI-assisted versioning.</strong> I owned the design,
+                  implementation, testing, and validation of semver suggestions
+                  that delivered feedback in about one minute and reduced P90 PR
+                  build time by approximately 6.7% against a 30-minute reference
+                  build. My{' '}
+                  <Link to="/projects/ts-semver-detector/">
+                    public static-analysis experiment
+                  </Link>{' '}
+                  explores a separate approach to the same class of problem.
+                </li>
+                <li>
+                  <strong>Focused tools.</strong> I reduced a developer MCP
+                  server's catalog from 38 tools to 15 and its serialized
+                  tool-schema size by 62%, replacing redundant integrations with
+                  native CLI workflows.
                 </li>
               </ul>
             </article>
             <article>
               <h3>Frontend products</h3>
               <p>
-                Outside work, I build products from the interface inward,
-                including a card-game platform and tools for everyday tasks.
+                My frontend work spans shipped client features and independent
+                products. I use React, TypeScript, and state-management tools to
+                turn product requirements into complete user workflows.
               </p>
-              <p>
-                React and TypeScript are central to my frontend work. Product
-                decisions matter as much as the component code.
-              </p>
+              <ul className="work-links">
+                <li>
+                  <strong>Onboarding.</strong> I built the new-user onboarding
+                  screens for OfColor, a financial wellness platform.
+                </li>
+                <li>
+                  <strong>Offline, multi-tenant workflows.</strong> For an
+                  education PWA, I owned frontend flows for class attendance,
+                  planning, and student progress, alongside themed tenant
+                  variants. Redux Toolkit managed offline state; a sync control
+                  exposed pending uploads, with real-time updates while online.
+                </li>
+                <li>
+                  <strong>End-to-end product work.</strong> I own and build
+                  RareDraw personally. Finexapp, Travel FX, and DevKit explore
+                  account tracking, offline currency conversion, and everyday
+                  developer tasks.
+                </li>
+              </ul>
               <Link className="text-link" to="/projects/#products">
                 See the products
               </Link>
