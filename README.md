@@ -34,6 +34,8 @@ uses the environment's configured registry; no global npm setting is changed.
 
 ## Content
 
+- [Codebase guide](CODEBASE_GUIDE.md) explains the file layout, build flow, and
+  completed migration cleanup.
 - `src/data/projects.ts` contains public project descriptions and approved work notes.
 - `src/data/site.ts` contains identity, canonical domain, and contact links.
 - `src/content/blog/` contains Markdown and MDX articles.
