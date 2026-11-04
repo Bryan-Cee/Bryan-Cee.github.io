@@ -27,8 +27,9 @@ export default function Contact(): ReactElement {
         {SITE.email}
       </a>
       <p className="contact-note">
-        This opens your email app. No contact form or visitor tracking is used
-        on this site.
+        This opens your email app; there is no contact form. This site uses{' '}
+        <WebsiteLink href="https://umami.is/">Umami</WebsiteLink> to count page
+        visits.
       </p>
       <div className="actions">
         <Link className="button button-secondary" to="/resume/">

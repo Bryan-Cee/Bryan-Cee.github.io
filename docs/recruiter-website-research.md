@@ -188,7 +188,12 @@ The final rebuild used the latest Astro baseline. Earlier Next.js comparisons in
 - A contact form's data processing is a separate question from whether it sets cookies. The cookie page does not settle the legal basis for all form processing.
 - No analytics vendor or implementation was independently assessed for legal compliance.
 
-**Selected approach:** the site uses a direct email link and adds no contact backend or visitor-tracking script. That is a product decision, not a general legal conclusion about analytics.
+**Current approach:** the site uses a direct email link without a contact backend.
+After the initial research, the owner requested Umami Cloud pageview tracking
+across production and preview hosts. Production builds now include that tracker;
+the Vite development server excludes it and browser tests block its requests.
+This is a product decision, not a legal-compliance assessment or evidence of
+improved hiring conversions. See the README for the implementation details.
 
 ---
 

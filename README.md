@@ -3,7 +3,7 @@
 Bryce Cee's personal website for frontend products, developer-platform work,
 and engineering writing. Built with strict TypeScript, React, Vite, and React
 Router. Public routes are prerendered to static HTML; there is no production
-application server, contact-form service, or visitor tracking.
+application server or contact-form service. Page visits are measured with Umami.
 
 ## Development
 
@@ -31,6 +31,22 @@ variables are required.
 The project-local `.npmrc` keeps registry-specific download URLs out of the
 lockfile while retaining package versions and integrity hashes. Installation
 uses the environment's configured registry; no global npm setting is changed.
+
+### Theme and analytics
+
+The header theme control switches between light and dark mode. Light remains the
+default; an explicit choice is saved in browser storage when available and applied
+before the styles load. Printing always uses a light palette, including the
+two-page CV.
+
+`src/root.tsx` loads the supplied Umami Cloud script in production builds. It uses
+website ID `71252371-26d9-4dd5-85c7-551f3c225d86` without a hostname filter, so
+Vercel preview and production visits share the same analytics property. The Vite
+development server does not load it; a locally served production build does.
+Browser tests block the tracker to avoid sending test pageviews. Umami handles
+client-side navigation without additional pageview calls. Browser privacy tools
+can block tracking. Analytics do not establish hiring conversions or replace a
+review of applicable privacy obligations.
 
 ## Content
 

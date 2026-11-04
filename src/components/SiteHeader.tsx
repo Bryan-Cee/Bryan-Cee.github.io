@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Link, NavLink } from 'react-router'
 import { NAV_ITEMS, SITE } from '../data/site'
+import { ThemeToggle } from './ThemeToggle'
 
 export function SiteHeader(): ReactElement {
   return (
@@ -15,6 +16,7 @@ export function SiteHeader(): ReactElement {
               {item.label}
             </NavLink>
           ))}
+          <ThemeToggle />
         </nav>
         <a
           className="button button-small header-contact"

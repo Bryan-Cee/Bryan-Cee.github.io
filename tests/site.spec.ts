@@ -4,12 +4,29 @@ import { readFile } from 'node:fs/promises'
 
 const articlePath = '/writing/mcp-servers-vs-skills/'
 
+function luminance(color: string): number {
+  const channels = color.match(/[\d.]+/g)?.slice(0, 3)
+  if (!channels || channels.length !== 3) {
+    throw new Error(`Unsupported computed color: ${color}`)
+  }
+  const [red = 0, green = 0, blue = 0] = channels.map((channel) => {
+    const value = Number(channel) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+test.beforeEach(async ({ context }) => {
+  await context.route('https://cloud.umami.is/**', (route) => route.abort())
+})
+
 test('public content and per-route metadata are readable without JavaScript', async ({
   browser,
   request,
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   try {
+    await context.route('https://cloud.umami.is/**', (route) => route.abort())
     const page = await context.newPage()
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -90,54 +107,108 @@ test('blog links resolve and unknown articles return a real 404', async ({
   expect(await rss.text()).not.toContain('RareDraw')
 })
 
-test('mobile layout, keyboard focus, and automated accessibility checks', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  for (const path of [
-    '/',
-    '/projects/',
-    '/projects/ts-semver-detector/',
-    '/projects/finexapp/',
-    '/projects/travel-fx/',
-    '/about/',
-    '/writing/',
-    articlePath,
-    '/contact/',
-    '/resume/',
-  ]) {
-    await page.goto(path)
-    await expect(page.locator('h1')).toBeVisible()
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    ).toBe(true)
-    const result = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze()
-    expect(result.violations).toEqual([])
-  }
-  await page.goto('/')
-  await page.keyboard.press('Tab')
-  await expect(
-    page.getByRole('link', { name: 'Skip to content' }),
-  ).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('main')).toBeFocused()
-})
+for (const theme of ['light', 'dark']) {
+  test(`${theme} mobile layout, keyboard focus, and automated accessibility checks`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (choice) => localStorage.setItem('theme', choice),
+      theme,
+    )
+    await page.setViewportSize({ width: 390, height: 844 })
+    for (const path of [
+      '/',
+      '/projects/',
+      '/projects/ts-semver-detector/',
+      '/projects/finexapp/',
+      '/projects/travel-fx/',
+      '/about/',
+      '/writing/',
+      articlePath,
+      '/contact/',
+      '/resume/',
+    ]) {
+      await page.goto(path)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await expect(page.locator('h1')).toBeVisible()
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true)
+      const result = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(result.violations).toEqual([])
+      for (const button of await page
+        .locator('.button:not(.button-secondary)')
+        .all()) {
+        const colors = await button.evaluate((element) => {
+          const style = getComputedStyle(element)
+          return {
+            foreground: style.color,
+            background: style.backgroundColor,
+          }
+        })
+        const foreground = luminance(colors.foreground)
+        const background = luminance(colors.background)
+        const contrast =
+          (Math.max(foreground, background) + 0.05) /
+          (Math.min(foreground, background) + 0.05)
+        expect(contrast, await button.innerText()).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    await page.goto('/')
+    await page.keyboard.press('Tab')
+    await expect(
+      page.getByRole('link', { name: 'Skip to content' }),
+    ).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('main')).toBeFocused()
+  })
 
-test('the official-name CV prints as two pages without site navigation', async ({
+  test(`the official-name CV prints as two light pages from ${theme} mode`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (choice) => localStorage.setItem('theme', choice),
+      theme,
+    )
+    await page.goto('/resume/')
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.locator('.site-header')).toBeHidden()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Brian Cheruiyot',
+    )
+    await expect(page.locator('.resume')).toHaveCSS('color', 'rgb(0, 0, 0)')
+    await expect(page.locator('.resume')).toHaveCSS(
+      'background-color',
+      'rgb(255, 255, 255)',
+    )
+    const pdf = await page.pdf({ format: 'A4', printBackground: true })
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2)
+  })
+}
+
+test('built pages include the requested tracker once without a host filter', async ({
   page,
 }) => {
-  await page.goto('/resume/')
-  await page.emulateMedia({ media: 'print' })
-  await expect(page.locator('.site-header')).toBeHidden()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Brian Cheruiyot',
+  await page.goto('/')
+  const tracker = page.locator(
+    'head script[src="https://cloud.umami.is/script.js"]',
   )
-  const pdf = await page.pdf({ format: 'A4' })
-  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2)
+  await expect(tracker).toHaveCount(1)
+  await expect(tracker).toHaveAttribute('defer', '')
+  await expect(tracker).toHaveAttribute(
+    'data-website-id',
+    '71252371-26d9-4dd5-85c7-551f3c225d86',
+  )
+  await expect(tracker).not.toHaveAttribute('data-domains')
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'About', exact: true })
+    .click()
+  await expect(tracker).toHaveCount(1)
 })
 
 test('official identity and detailed career history are visible', async ({

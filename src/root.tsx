@@ -10,6 +10,7 @@ import {
 } from 'react-router'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteFooter } from './components/SiteFooter'
+import { THEME_BOOTSTRAP } from './components/ThemeToggle'
 import { SITE } from './data/site'
 import { pageMetadata } from './lib/seo'
 import '@fontsource-variable/sora'
@@ -24,11 +25,19 @@ export function meta(): ReturnType<typeof pageMetadata> {
 
 export function Layout({ children }: { children: ReactNode }): ReactElement {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#F7F9FC" />
+        <meta name="theme-color" content="#f7f9fc" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        {import.meta.env.PROD && (
+          <script
+            defer
+            src="https://cloud.umami.is/script.js"
+            data-website-id="71252371-26d9-4dd5-85c7-551f3c225d86"
+          />
+        )}
         <Meta />
         <link rel="icon" href="/static/favicons/favicon.ico" sizes="any" />
         <link
