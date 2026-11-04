@@ -1,6 +1,13 @@
 # Build output
 dist/
 .astro/
+.contentlayer/
+.yarn/
+build/
+.react-router/
+.vercel/
+playwright-report/
+test-results/
 
 # Dependencies
 node_modules/

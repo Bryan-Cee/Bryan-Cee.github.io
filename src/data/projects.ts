@@ -1,108 +1,171 @@
 export type Project = {
+  slug: string
   title: string
-  category:
-    'Agent infrastructure' | 'Developer tooling' | 'Fintech' | 'Legal tech'
-  context: string
-  problem: string
-  approach: string
-  outcome: string
-  technologies: readonly string[]
+  summary: string
+  kind: 'product' | 'platform'
+  status: string
+  role: string
+  focus: readonly string[]
   href?: string
-  linkLabel?: string
+  repository?: string
+  image?: { src: string; alt: string }
+  sections: readonly { title: string; body: string }[]
 }
 
 export const projects: readonly Project[] = [
   {
-    title: 'Agent configuration standards for a large monorepo',
-    category: 'Agent infrastructure',
-    context: 'Microsoft · Internal platform work',
-    problem:
-      'Coding agents need repository-specific context, but unmanaged instructions become inconsistent, stale, and difficult to evaluate.',
-    approach:
-      'Developed AGENTS.md conventions and configuration patterns that make ownership, scope, and expected agent behavior explicit across a large JavaScript monorepo.',
-    outcome:
-      'Created a repeatable foundation for teams to configure agents without turning repository guidance into an unstructured prompt archive.',
-    technologies: [
-      'AGENTS.md',
-      'GitHub Copilot CLI',
-      'Claude Code',
-      'TypeScript',
+    slug: 'raredraw',
+    title: 'RareDraw',
+    summary:
+      'A card-game platform that brings people together around one phone.',
+    kind: 'product',
+    status: 'In development',
+    role: 'Solo creator',
+    focus: ['Product design', 'Frontend development', 'Group play'],
+    href: 'https://raredraw.com',
+    image: {
+      src: '/images/raredraw.jpg',
+      alt: 'The RareDraw interface, with pass-the-phone games for groups',
+    },
+    sections: [
+      {
+        title: 'Built for the people in the room',
+        body: 'RareDraw is a card-game platform for spending time together. Its pass-the-phone format brings questions, dares, votes, and challenges to friends, families, couples, and parties.',
+      },
+      {
+        title: 'My contribution',
+        body: 'I own the whole project and build it personally, from the product idea to the experience people use. It is an independent project, separate from my work at Microsoft.',
+      },
+      {
+        title: 'Still being built',
+        body: 'RareDraw is in development. Explore the public site to try the current experience.',
+      },
     ],
   },
   {
-    title: 'MCP server and skill benchmarking',
-    category: 'Agent infrastructure',
-    context: 'Microsoft · Internal research and tooling',
-    problem:
-      'Tooling teams needed evidence for when an agent capability should be a protocol-backed MCP server or a lightweight skill.',
-    approach:
-      'Built representative tasks and compared both approaches across reliability, context cost, discoverability, maintenance, and security boundaries.',
-    outcome:
-      'Turned an architecture debate into a decision framework based on workload shape and operational constraints.',
-    technologies: ['MCP', 'Agent skills', 'Evaluation harnesses', 'LLM judges'],
-  },
-  {
-    title: 'Evaluation pipelines for agent changes',
-    category: 'Developer tooling',
-    context: 'Microsoft · Internal engineering systems',
-    problem:
-      'Agent prompt and tool changes can look better in a demo while quietly regressing real repository tasks.',
-    approach:
-      'Designed scenario-based evaluations, structured traces, and LLM-judge rubrics with explicit failure categories and human calibration.',
-    outcome:
-      'Made agent behavior reviewable and repeatable, so changes can be compared on task outcomes instead of preference.',
-    technologies: ['TypeScript', 'LLM judges', 'CI pipelines', 'Kusto'],
-  },
-  {
-    title: 'Finex personal finance tracker',
-    category: 'Fintech',
-    context: 'Independent product',
-    problem:
-      'Personal finance tools often make transaction capture too manual for consistent use.',
-    approach:
-      'Built a focused account and spending tracker as a base for richer transaction ingestion and financial analysis.',
-    outcome:
-      'Shipped a working product that validates the core tracking workflow and informs a Kenya-first finance platform.',
-    technologies: ['TypeScript', 'React', 'Personal finance'],
-    href: 'https://finexapp-web.vercel.app/',
-    linkLabel: 'View product',
-  },
-  {
-    title: 'Kenyan transaction intelligence',
-    category: 'Fintech',
-    context: 'Independent product · In development',
-    problem:
-      'Mobile-money and bank transactions are rich in SMS receipts, but the data remains fragmented and difficult to analyze.',
-    approach:
-      'Designing a privacy-conscious parsing pipeline that converts transaction messages into normalized, explainable financial records.',
-    outcome:
-      'Establishing the data layer for automated spending views, cash-flow analysis, and personal finance decisions.',
-    technologies: [
-      'SMS parsing',
-      'TypeScript',
-      'Data normalization',
-      'Kenyan fintech',
+    slug: 'devkit',
+    title: 'DevKit',
+    summary:
+      'Everyday developer utilities in a focused, browser-based workspace.',
+    kind: 'product',
+    status: 'Public project',
+    role: 'Independent project',
+    focus: ['React', 'Vite', 'Developer experience'],
+    href: 'https://devkit-box.vercel.app/',
+    repository: 'https://github.com/Bryan-Cee/devkit',
+    image: {
+      src: '/images/devkit.jpg',
+      alt: 'DevKit showing its browser-based developer utilities',
+    },
+    sections: [
+      {
+        title: 'Less context switching',
+        body: 'DevKit brings JSON formatting, text conversion, diffing, and other small developer tasks into one interface. A command palette and a shared app shell make the tools easy to reach.',
+      },
+      {
+        title: 'A frontend for developer work',
+        body: 'The public React and Vite application includes responsive navigation, per-tool state, and sandboxed previews. It sits at the intersection of my two interests: useful interfaces and better engineering workflows.',
+      },
+      {
+        title: 'Inspect the implementation',
+        body: 'The public repository includes setup instructions and a deployment workflow. Explore the live application or read the source to see how its tools fit together.',
+      },
     ],
-    href: 'https://github.com/Bryan-Cee?tab=repositories',
-    linkLabel: 'Follow on GitHub',
   },
   {
-    title: 'Accessible legal workflow tooling',
-    category: 'Legal tech',
-    context: 'Independent research · Early stage',
-    problem:
-      'Kenyan legal information and routine workflows can be difficult to navigate without specialist time.',
-    approach:
-      'Exploring narrow, source-grounded tools that help people structure questions, find relevant material, and prepare for professional review.',
-    outcome:
-      'Defining a product boundary that improves access without presenting automated output as legal advice.',
-    technologies: [
-      'Retrieval',
-      'Source grounding',
-      'Evaluation',
-      'Kenyan legal tech',
+    slug: 'finexapp',
+    title: 'Finexapp',
+    summary:
+      'A personal finance tracker for keeping accounts and spending in view.',
+    kind: 'product',
+    status: 'Independent project',
+    role: 'Product development',
+    focus: ['React', 'TypeScript', 'Personal finance'],
+    href: 'https://finexapp.vercel.app',
+    repository: 'https://github.com/Bryan-Cee/finexapp',
+    sections: [
+      {
+        title: 'Make the everyday picture clearer',
+        body: 'Finexapp is a personal finance project for tracking accounts and spending. The core product centers on a practical account-tracking workflow rather than a dashboard full of unrelated features.',
+      },
+      {
+        title: 'Product and implementation',
+        body: 'The public project combines React and TypeScript with a monorepo structure. It is part of my independent product work alongside developer-platform engineering.',
+      },
+      {
+        title: 'Explore the project',
+        body: 'The product link opens the current Finexapp deployment. The repository provides implementation context; some application screens may require sign-in.',
+      },
     ],
-    href: 'https://github.com/Bryan-Cee?tab=repositories',
-    linkLabel: 'Follow on GitHub',
+  },
+  {
+    slug: 'travel-fx',
+    title: 'Travel FX',
+    summary:
+      'An offline-friendly currency converter with explicit rules for rates and precision.',
+    kind: 'product',
+    status: 'Android release available',
+    role: 'Independent project',
+    focus: ['React Native', 'TypeScript', 'Offline state'],
+    href: 'https://github.com/Bryan-Cee/travel-fx/releases/latest',
+    repository: 'https://github.com/Bryan-Cee/travel-fx',
+    sections: [
+      {
+        title: 'Useful without a fresh connection',
+        body: 'Travel FX keeps the last successful rate snapshot available offline. Rate source dates and fetch time are kept separate, so cached information does not have to pretend to be current.',
+      },
+      {
+        title: 'Rules before screens',
+        body: 'The Expo and React Native application includes a purpose-built calculator parser, reciprocal custom rates, locale-aware formatting, and versioned local persistence. Tests cover conversion rules, storage behavior, and the main converter workflow.',
+      },
+      {
+        title: 'A verifiable release path',
+        body: 'The public repository includes CI for type checks, lint, and tests, plus a tagged Android APK release workflow. The release page contains an installable Android app.',
+      },
+    ],
+  },
+  {
+    slug: 'build-checks',
+    title: 'Independent build checks',
+    summary:
+      'Migrated build checks into a dependency-aware pipeline so independent tasks could run in parallel.',
+    kind: 'platform',
+    status: 'Selected Microsoft work',
+    role: 'Build tooling contribution',
+    focus: ['Developer experience', 'Build workflows'],
+    sections: [
+      {
+        title: 'My contribution',
+        body: 'Migrated build checks into a dependency-aware pipeline so independent tasks could run in parallel.',
+      },
+      {
+        title: 'The engineering concern',
+        body: 'Parallel execution is useful only when the pipeline still respects dependency order. This work connects developer feedback with the structure of the build, rather than treating every check as a separate sequential step.',
+      },
+    ],
+  },
+  {
+    slug: 'test-runner-migration',
+    title: 'A careful test runner migration',
+    summary:
+      'Piloted a Jest-to-Vitest migration, checking workflow compatibility before broader adoption.',
+    kind: 'platform',
+    status: 'Selected Microsoft work',
+    role: 'Migration pilot',
+    focus: ['Testing', 'Developer workflows'],
+    sections: [
+      {
+        title: 'My contribution',
+        body: 'Piloted a Jest-to-Vitest migration, checking workflow compatibility before broader adoption.',
+      },
+      {
+        title: 'The engineering concern',
+        body: 'Changing a test runner is a workflow migration, not just a dependency swap. Compatibility needs to be considered before a rollout becomes wider.',
+      },
+    ],
   },
 ]
+
+export function getProject(slug: string | undefined): Project | undefined {
+  return projects.find((project) => project.slug === slug)
+}

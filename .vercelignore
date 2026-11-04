@@ -1,0 +1,13 @@
+.git
+.vercel
+node_modules
+build
+dist
+.astro
+.react-router
+.contentlayer
+.yarn
+.env
+.env.*
+playwright-report
+test-results

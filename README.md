@@ -1,100 +1,111 @@
-[![Azure Static Web Apps CI/CD](https://github.com/Bryan-Cee/Bryan-Cee.github.io/actions/workflows/azure-static-web-apps-calm-cliff-020407010.yml/badge.svg?branch=main)](https://github.com/Bryan-Cee/Bryan-Cee.github.io/actions/workflows/azure-static-web-apps-calm-cliff-020407010.yml)
+# iamcee.com
 
-# brycesweb.com
+Bryce Cee's personal website for frontend products, developer-platform work,
+and engineering writing. Built with strict TypeScript, React, Vite, and React
+Router. Public routes are prerendered to static HTML; there is no production
+application server, contact-form service, or visitor tracking.
 
-Bryce Cee’s personal site for writing and case studies about agent infrastructure,
-developer tooling, monorepo systems, and AI-assisted engineering.
+## Development
 
-## Stack
-
-- Astro with static output
-- Tailwind CSS
-- MDX content collections
-- Shiki syntax highlighting
-- Azure Static Web Apps
-- Cloudflare Web Analytics
-
-## Local development
-
-Node.js 22.12 or later is required.
+Use Node.js 22.22 or later within Node 22.
 
 ```bash
-npm install
-cp .env.example .env
+npm ci --include=dev
 npm run dev
 ```
 
-Use `npm run check` for Astro and TypeScript diagnostics, `npm run build` for the
-production build, and `npm run preview` to serve the generated `dist/` directory.
+```bash
+npm run check          # Router type generation and strict TypeScript
+npm run lint           # ESLint, TypeScript, and React Hooks rules
+npm run format:check   # Prettier
+npm test               # Content validation and publishing rules
+npm run build          # Static pages, sitemap, RSS, and 404 document
+npm run preview        # Serve build/client at http://127.0.0.1:4173
+npm run test:e2e       # Chromium behavior, accessibility, and print checks
+```
 
-## Add a blog post
+Install the browser once with `npx playwright install chromium` before browser
+tests. The test runner starts and stops its own preview server. No environment
+variables are required.
 
-Create an `.md` or `.mdx` file in `src/content/blog/`:
+The project-local `.npmrc` keeps registry-specific download URLs out of the
+lockfile while retaining package versions and integrity hashes. Installation
+uses the environment's configured registry; no global npm setting is changed.
+
+## Content
+
+- `src/data/projects.ts` contains public project descriptions and approved work notes.
+- `src/data/site.ts` contains identity, canonical domain, and contact links.
+- `src/content/blog/` contains Markdown and MDX articles.
+- `RESUME.md` is the master résumé, rendered at `/resume/` with print styles.
+- `public/images/` contains real screenshots of public project interfaces.
+- [Recruiter website research](docs/recruiter-website-research.md) records the
+  evidence, sources, design recommendations, and research limits.
+- [Article recommendations](docs/article-recommendations.md) contains six article
+  plans for future writing, not published blog posts.
+
+Microsoft work notes intentionally contain no internal links, code, project
+identifiers, or metrics. Do not copy raw research into public content. Review
+each new employer-related statement for accuracy and disclosure authorization.
+
+### Publish an article
+
+Create a file such as `src/content/blog/a-specific-title.mdx`:
 
 ```md
 ---
 title: 'A specific, useful title'
-description: 'The search and social summary.'
-publishedAt: 2026-08-23
+description: 'An accurate search and social summary.'
+publishedAt: '2026-11-04'
 tags:
-  - Agentic engineering
-draft: false
+  - Frontend engineering
+draft: true
 ---
 
-Post content starts here.
+Write the article here.
 ```
 
-The schema is defined in `src/content.config.ts`. Published posts appear on the
-home page, writing index, article routes, sitemap, and RSS feed automatically.
+Use a unique, lowercase, hyphenated filename and a real `YYYY-MM-DD` date.
+Set `draft: false` when ready. Drafts and future-dated posts are excluded from
+indexes, client article chunks, prerendered routes, RSS, and the sitemap. A future date does not schedule
+a deployment: a new build is needed for the post to appear. Metadata errors and
+duplicate slugs stop the build instead of silently publishing incorrect content.
+The draft flag is not private storage: source committed to a public repository
+can still be read on GitHub.
 
-## Cloudflare Web Analytics
+The existing `/writing/` URLs are preserved. `/blog/` is a Vercel redirect to the
+writing index. Markdown tables and code blocks are supported. Repository MDX is
+trusted code, so review contributions before merging them.
+Restart the development server after adding, renaming, or publishing an article
+so the file-based route list is regenerated. Production builds always regenerate
+that list.
 
-1. Add `brycesweb.com` in **Cloudflare Dashboard → Web Analytics**.
-2. Copy the site token from the generated beacon snippet.
-3. Set `PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN` in `.env` for local builds.
-4. Add the same name as a GitHub Actions repository secret for production.
+After creating a Vercel preview, run the browser suite against its exact URL:
 
-`BaseLayout.astro` emits the privacy-friendly beacon on every page when the token
-is configured. It does not use cookies, so this site does not need an analytics
-cookie banner.
+```bash
+PREVIEW_URL=https://your-preview.vercel.app npm run test:e2e
+```
 
-## Contact form and Gmail delivery
+This also checks Vercel's legacy redirects. Those hosting-only checks are skipped
+by the local static server, which does not interpret `vercel.json`. Redirect
+sources and destinations include trailing slashes to match CDN normalization.
 
-The contact page uses the Formspree Vanilla JS ESM integration and submits to
-form `xkjwapgd`. It shows field-level validation and success or error states
-without leaving the site. Its HTML `action` remains a no-JavaScript fallback,
-and a honeypot field provides baseline spam filtering.
+## Vercel
 
-In the Formspree dashboard, keep `cheruiyotbryan@gmail.com` as the verified
-notification email. The form ID is public by design; Formspree owns email
-delivery and keeps Gmail credentials out of the repository and generated site.
+`vercel.json` specifies:
 
-## Azure Static Web Apps deployment
+- Framework preset: **Other** (the checked-in configuration is authoritative)
+- Install command: `npm ci --include=dev`
+- Build command: `npm run build`
+- Output directory: `build/client`
+- Per-route static HTML, trailing-slash URLs, and no blanket SPA fallback
 
-The workflow at
-`.github/workflows/azure-static-web-apps-calm-cliff-020407010.yml` runs Astro
-checks, builds `dist/`, deploys pushes to `main`, and creates pull request preview
-environments.
+After review, use an approved Vercel project to create a **preview**, not a
+production deployment. Do not run `vercel --prod`, change domain ownership, or
+modify DNS without separate approval. The production canonical domain remains
+`https://iamcee.com`.
 
-The existing Azure deployment token must remain available as the
-`AZURE_STATIC_WEB_APPS_API_TOKEN_CALM_CLIFF_020407010` repository secret.
-
-## Configure brycesweb.com and managed SSL
-
-1. Open the Static Web App in the Azure portal and copy its generated hostname,
-   such as `<app-name>.azurestaticapps.net`.
-2. Open **Custom domains → Add → Custom domain on other DNS** and enter
-   `brycesweb.com`.
-3. Add the TXT validation record that Azure displays. Wait until Azure confirms
-   domain ownership.
-4. At the DNS provider, create a CNAME for the apex host (`@`) that targets the
-   generated Azure hostname. The provider must support CNAME flattening or an
-   equivalent ALIAS/ANAME record. In Cloudflare DNS, use a flattened `@` CNAME
-   and keep it **DNS only** during Azure validation.
-5. Complete the custom-domain wizard. Azure Static Web Apps provisions and
-   renews the managed TLS certificate without a separate certificate resource.
-6. Optionally add `www` as a second custom domain, with a CNAME to the generated
-   Azure hostname, then redirect it to the apex domain at the DNS or edge layer.
-
-Do not remove the generated Azure hostname or DNS validation records while the
-custom domain is active.
+When Git deployment is intentionally enabled, Vercel builds changes from the
+connected repository. Keep drafts marked as drafts before pushing. The GitHub
+Actions workflow performs validation only; it no longer deploys to Azure.
+Existing Azure resources and secrets are not modified by these file changes.

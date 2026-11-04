@@ -1,19 +1,19 @@
 export const SITE = {
   name: 'Bryce Cee',
-  title: 'Bryce Cee — Agentic infrastructure engineer',
+  title: 'Bryce Cee - Frontend and developer platform engineer',
   description:
-    'Software engineer building agent infrastructure, developer tooling, evaluation systems, and monorepo workflows at Microsoft.',
-  url: 'https://brycesweb.com',
+    'Software engineer building frontend products and developer platforms. Explore independent projects, selected Microsoft work, and engineering writing.',
+  url: 'https://iamcee.com',
   email: 'cheruiyotbryan@gmail.com',
   github: 'https://github.com/Bryan-Cee',
   linkedin: 'https://www.linkedin.com/in/bryan-cee/',
   location: 'Nairobi, Kenya',
-  socialImage: '/og-card.png',
+  socialImage: '/social-card.png',
 } as const
 
 export const NAV_ITEMS = [
-  { href: '/about/', label: 'about' },
-  { href: '/writing/', label: 'writing' },
-  { href: '/projects/', label: 'projects' },
-  { href: '/contact/', label: 'contact' },
+  { href: '/projects/', label: 'Work' },
+  { href: '/about/', label: 'About' },
+  { href: '/writing/', label: 'Blog' },
+  { href: '/resume/', label: 'Résumé' },
 ] as const
