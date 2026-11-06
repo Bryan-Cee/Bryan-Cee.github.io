@@ -4,6 +4,7 @@ export type Project = {
   summary: string
   kind: 'product' | 'platform'
   context: 'independent' | 'microsoft'
+  buildMethod?: 'hand-built' | 'ai-assisted'
   status: string
   role: string
   focus: readonly string[]
@@ -21,6 +22,7 @@ export const projects: readonly Project[] = [
       'A card-game platform that brings people together around one phone.',
     kind: 'product',
     context: 'independent',
+    buildMethod: 'ai-assisted',
     status: 'In development',
     role: 'Solo creator',
     focus: ['Product design', 'Frontend development', 'Group play'],
@@ -51,6 +53,7 @@ export const projects: readonly Project[] = [
       'Everyday developer utilities in a focused, browser-based workspace.',
     kind: 'product',
     context: 'independent',
+    buildMethod: 'ai-assisted',
     status: 'Public project',
     role: 'Independent project',
     focus: ['React', 'Vite', 'Developer experience'],
@@ -82,6 +85,7 @@ export const projects: readonly Project[] = [
       'A personal finance tracker for keeping accounts and spending in view.',
     kind: 'product',
     context: 'independent',
+    buildMethod: 'hand-built',
     status: 'Independent project',
     role: 'Product development',
     focus: ['React', 'TypeScript', 'Personal finance'],
@@ -113,6 +117,7 @@ export const projects: readonly Project[] = [
       'An offline-friendly currency converter with explicit rules for rates and precision.',
     kind: 'product',
     context: 'independent',
+    buildMethod: 'ai-assisted',
     status: 'Android release available',
     role: 'Independent project',
     focus: ['React Native', 'TypeScript', 'Offline state'],
@@ -144,6 +149,7 @@ export const projects: readonly Project[] = [
       'A personal, work-in-progress CLI that compares TypeScript declaration files and suggests semantic-version changes.',
     kind: 'platform',
     context: 'independent',
+    buildMethod: 'ai-assisted',
     status: 'In development',
     role: 'Creator',
     focus: ['TypeScript compiler APIs', 'Static analysis', 'Developer tooling'],

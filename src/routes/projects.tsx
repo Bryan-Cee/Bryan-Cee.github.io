@@ -23,6 +23,7 @@ export default function Projects(): ReactElement {
         </p>
         <div className="section-jumps">
           <a href="#products">Frontend products</a>
+          <a href="#built-with-ai">Built with AI</a>
           <a href="#platform">Developer platforms</a>
         </div>
       </header>
@@ -32,8 +33,31 @@ export default function Projects(): ReactElement {
         aria-labelledby="products-title"
       >
         <h2 id="products-title">Frontend products</h2>
+        <p className="reading-width">
+          Finexapp is my hand-built personal finance project.
+        </p>
         {projects
-          .filter((project) => project.kind === 'product')
+          .filter(
+            (project) =>
+              project.kind === 'product' &&
+              project.buildMethod !== 'ai-assisted',
+          )
+          .map((project) => (
+            <ProjectRow key={project.slug} project={project} />
+          ))}
+      </section>
+      <section
+        className="work-section"
+        id="built-with-ai"
+        aria-labelledby="built-with-ai-title"
+      >
+        <h2 id="built-with-ai-title">Built with AI</h2>
+        <p className="reading-width">
+          I developed these independent projects with AI assistance. This
+          describes how I built them, not whether they use AI at runtime.
+        </p>
+        {projects
+          .filter((project) => project.buildMethod === 'ai-assisted')
           .map((project) => (
             <ProjectRow key={project.slug} project={project} />
           ))}
@@ -45,13 +69,17 @@ export default function Projects(): ReactElement {
       >
         <h2 id="platform-title">Developer platforms</h2>
         <p className="reading-width">
-          Independent developer tools and reviewed Microsoft contributions.
-          Microsoft summaries use approved descriptions and aggregate outcomes,
-          without internal code, links, or project identifiers.
+          This section covers selected Microsoft contributions. Microsoft
+          summaries use approved descriptions and aggregate outcomes, without
+          internal code, links, or project identifiers.
         </p>
         <div className="platform-notes">
           {projects
-            .filter((project) => project.kind === 'platform')
+            .filter(
+              (project) =>
+                project.kind === 'platform' &&
+                project.buildMethod !== 'ai-assisted',
+            )
             .map((project) => (
               <article key={project.slug}>
                 <p className="project-status">{project.status}</p>
