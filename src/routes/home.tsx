@@ -60,25 +60,18 @@ export default function Home(): ReactElement {
           </div>
           <p className="hero-location">Based in Nairobi, Kenya.</p>
         </div>
-        <figure className="hero-project">
-          <Link
-            to="/projects/raredraw/"
-            aria-label="Explore RareDraw, my card-game project"
-          >
-            <img
-              src="/images/raredraw.jpg"
-              alt="RareDraw's real interface for pass-the-phone group games"
-              width="1200"
-              height="800"
-              fetchPriority="high"
-            />
-          </Link>
+        <figure className="hero-portrait">
+          <img
+            src="/static/images/bryce-portrait.webp"
+            alt={`${SITE.fullName}, also known as ${SITE.name}`}
+            width="899"
+            height="1200"
+            fetchPriority="high"
+          />
           <figcaption>
-            <div>
-              <span>Currently building</span>
-              <strong>RareDraw</strong>
-            </div>
-            <Link to="/projects/raredraw/">Explore the project</Link>
+            <strong>{SITE.name}</strong>
+            <span>Frontend and developer platforms</span>
+            <Link to="/about/">About me</Link>
           </figcaption>
         </figure>
       </section>

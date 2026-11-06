@@ -25,38 +25,37 @@
   color: var(--muted);
   font-size: 0.82rem;
 }
-.hero-project {
+.hero-portrait {
+  width: min(100%, 20rem);
+  justify-self: center;
   overflow: hidden;
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
 }
-.hero-project > a {
-  display: block;
-}
-.hero-project img {
+.hero-portrait img {
   width: 100%;
 }
-.hero-project figcaption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+.hero-portrait figcaption {
   padding: 1.1rem 1.25rem;
 }
-.hero-project figcaption span {
+.hero-portrait figcaption span {
   display: block;
-  margin-bottom: 0.15rem;
+  margin-top: 0.15rem;
   color: var(--muted);
   font-size: 0.75rem;
 }
-.hero-project figcaption strong {
+.hero-portrait figcaption strong {
+  display: block;
   font-family: var(--heading);
   font-size: 1.04rem;
   font-weight: 600;
 }
-.hero-project figcaption a {
+.hero-portrait figcaption a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   padding-block: 0.5rem;
   color: var(--violet);
   font-size: 0.8rem;
@@ -335,11 +334,6 @@
   .hero h1 {
     font-size: 2.6rem;
   }
-  .hero-project figcaption {
-    align-items: start;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
   .project-story {
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: 2.5rem;
@@ -362,10 +356,6 @@
   .hero h1 {
     max-width: 17ch;
     font-size: clamp(2.5rem, 7vw, 3.7rem);
-  }
-  .hero-project figcaption {
-    flex-direction: row;
-    align-items: center;
   }
   .discipline-grid,
   .selected-layout,
@@ -438,12 +428,6 @@
   .supporting-projects article + article {
     border-top: 1px solid var(--line);
     padding-top: 1.5rem;
-  }
-  .hero-project figcaption {
-    padding: 1rem;
-  }
-  .hero-project figcaption a {
-    font-size: 0.75rem;
   }
   .about-portrait {
     align-items: start;
