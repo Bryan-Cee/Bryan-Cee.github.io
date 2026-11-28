@@ -168,6 +168,23 @@ test('production excludes drafts, templates, and previous-version routes', async
   }
 });
 
+test('long contact addresses wrap without overflowing narrow screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto('/');
+  const email = page.locator('#contact a[href^="mailto:"]');
+  await email.evaluate((link) => {
+    link.textContent = 'averylongportfoliocontactaddress@example.com';
+  });
+  await expect(email).toBeVisible();
+  const layout = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
+});
+
 test('pages use the production domain and fit narrow screens', async ({
   page,
 }) => {

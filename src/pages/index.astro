@@ -592,8 +592,13 @@ const latest = (await getPosts()).slice(0, 3);
   }
   .contact__links {
     flex: 1 1 300px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  .contact__links .btn {
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 </style>
