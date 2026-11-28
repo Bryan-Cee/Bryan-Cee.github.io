@@ -13,6 +13,9 @@ test('signal cursor tracks the mouse and changes with hover and press states', a
   const root = page.locator('html');
   const ring = page.locator('.sc-ring');
   const dot = page.locator('.sc-dot');
+  await page.mouse.move(4, 4);
+  await expect(root).toHaveClass(/sc-enabled/);
+  await page.mouse.move(-1, -1);
   await expect(root).not.toHaveClass(/sc-enabled/);
   await page.mouse.move(4, 4);
   await expect(root).toHaveClass(/sc-enabled/);
