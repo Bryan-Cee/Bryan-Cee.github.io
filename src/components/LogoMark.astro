@@ -1,0 +1,36 @@
+---
+interface Props {
+  size?: number | string;
+  color?: string;
+  dot?: string;
+  label?: string;
+  class?: string;
+}
+const {
+  size = 36,
+  color = '#f5f3ee',
+  dot = '#e9a23b',
+  label,
+  class: className,
+} = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <rect x="22" y="12" width="12" height="76" rx="6" fill={color}></rect>
+  <path
+    d="M28 38 H48 M76.67 52.48 A22 22 0 0 1 56 82 H28"
+    fill="none"
+    stroke={color}
+    stroke-width="12"
+    stroke-linecap="round"
+  ></path>
+  <circle cx="65.3" cy="40" r="6" fill={dot}></circle>
+</svg>

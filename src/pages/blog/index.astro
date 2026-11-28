@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import LogoMark from '../../components/LogoMark.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, formatDate, readingTime } from '../../lib/posts';
+import { topics } from '../../data/site';
+
+const posts = await getPosts();
+// The newest post marked `featured: true` goes in the big card; the rest go in the grid.
+const featured = posts.find((p) => p.data.featured);
+const rest = posts.filter((p) => p !== featured);
+---
+
+<BaseLayout
+  title="Blog · Bryce Cee"
+  description="Notes on developer tools, design and the craft of frontend."
+>
+  <header class="dark">
+    <Nav current="blog" />
+    <section class="container blog-hero">
+      <div class="eyebrow">The blog</div>
+      <h1 class="blog-hero__title">
+        Notes on developer tools, design and the craft of frontend
+        <span class="amber-dot">.</span>
+      </h1>
+      <p class="lead">
+        What I learn building fast pipelines by day and crafted interfaces by
+        heart, plus the AI tools that are changing both.
+      </p>
+    </section>
+  </header>
+
+  <main class="container blog-main">
+    <div class="filters" role="group" aria-label="Filter by topic">
+      <button
+        type="button"
+        class="filter"
+        data-filter="All"
+        aria-pressed="true"
+      >
+        All
+      </button>
+      {topics.map((t) => (
+        <button
+          type="button"
+          class="filter"
+          data-filter={t}
+          aria-pressed="false"
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+
+    {posts.length === 0 && (
+      <p class="body">
+        No posts yet. Add a Markdown file to <code>src/content/blog/</code>.
+      </p>
+    )}
+
+    {featured && (
+      <article class="featured" data-topic={featured.data.topic}>
+        <div class="featured__cover">
+          {featured.data.cover ? (
+            <img src={featured.data.cover} alt="" />
+          ) : (
+            <LogoMark size="70%" color="#252c38" class="featured__mark" />
+          )}
+        </div>
+        <div class="featured__body">
+          <div class="featured__meta">
+            <span class="tag">FEATURED</span>
+            <span>
+              {featured.data.topic} · {formatDate(featured.data.date)} ·{' '}
+              {readingTime(featured.body)}
+            </span>
+          </div>
+          <h2 class="featured__title">
+            <a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
+          </h2>
+          <p class="featured__excerpt">{featured.data.excerpt}</p>
+          <span class="featured__more" aria-hidden="true">
+            Read the post →
+          </span>
+        </div>
+      </article>
+    )}
+
+    <div class="post-grid">
+      {rest.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+    <p class="empty body" hidden>
+      No posts in this topic yet.
+    </p>
+  </main>
+
+  <section id="subscribe" class="container" style="padding-bottom: 96px">
+    <div class="subscribe">
+      <div class="subscribe__text">
+        <h2 style="font-size: 34px; letter-spacing: -0.02em">
+          Get new posts in your inbox
+        </h2>
+        <p class="body" style="color: var(--ink)">
+          An occasional email when something new goes up. No spam.
+        </p>
+      </div>
+      <p class="subscribe__status body">
+        Newsletter coming soon. Check back here for new posts.
+      </p>
+    </div>
+  </section>
+
+  <footer class="dark">
+    <Footer />
+  </footer>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
+  const items = document.querySelectorAll<HTMLElement>('[data-topic]');
+  const empty = document.querySelector<HTMLElement>('.empty');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const topic = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      items.forEach((item) => {
+        const match = topic === 'All' || item.dataset.topic === topic;
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
+</script>
+
+<style>
+  .blog-hero {
+    padding-block: 72px 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .blog-hero__title {
+    font-weight: 700;
+    font-size: clamp(40px, 5.6vw, 76px);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+    max-width: 920px;
+  }
+
+  .blog-main {
+    padding-block: 56px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid var(--mist);
+    background: transparent;
+    color: var(--ink);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .featured {
+    position: relative;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .featured__cover {
+    flex: 1 1 380px;
+    min-height: 280px;
+    background: var(--ink-2);
+    position: relative;
+    overflow: hidden;
+  }
+  .featured__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  :global(.featured__mark) {
+    position: absolute;
+    left: -8%;
+    bottom: -12%;
+  }
+  .featured__body {
+    flex: 999 1 480px;
+    min-width: 0;
+    padding: clamp(28px, 4vw, 48px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .featured__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--on-dark-3);
+  }
+  .featured__title {
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .featured__title a {
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .featured__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .featured__excerpt {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--on-dark-2);
+  }
+  .featured__more {
+    color: var(--amber);
+    font-weight: 600;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: 20px;
+  }
+
+  .subscribe {
+    background: var(--amber);
+    border-radius: 24px;
+    padding: clamp(28px, 4vw, 48px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .subscribe__text {
+    flex: 999 1 420px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .subscribe__status {
+    flex: 1 1 360px;
+  }
+</style>

@@ -1,9 +1,6 @@
 node_modules
-build
 dist
 .astro
-.react-router
-.contentlayer
 .vercel
 playwright-report
 test-results

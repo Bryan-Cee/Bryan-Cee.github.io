@@ -1,0 +1,44 @@
+---
+import LogoMark from './LogoMark.astro';
+
+interface Props {
+  current?: 'home' | 'blog';
+}
+const { current = 'home' } = Astro.props;
+const onHome = current === 'home';
+// On the home page, section links scroll; elsewhere they go back to the home page section.
+const section = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+---
+
+<nav class="container nav" aria-label="Main">
+  <a href="/" class="brand">
+    <LogoMark />
+    <span class="brand__name">
+      bryce cee<span class="amber-dot">.</span>
+    </span>
+  </a>
+  <div class="nav__links">
+    <a class="nav__link" href={section('work')}>
+      Work
+    </a>
+    <a class="nav__link" href={section('design')}>
+      Design
+    </a>
+    <a class="nav__link" href={section('experience')}>
+      Experience
+    </a>
+    <a class="nav__link" href={section('services')}>
+      Services
+    </a>
+    <a
+      class="nav__link"
+      href="/blog/"
+      aria-current={current === 'blog' ? 'page' : undefined}
+    >
+      Blog
+    </a>
+    <a class="btn btn--amber" href={section('contact')}>
+      Get in touch
+    </a>
+  </div>
+</nav>

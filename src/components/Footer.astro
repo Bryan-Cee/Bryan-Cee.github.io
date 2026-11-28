@@ -1,0 +1,19 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<div class="container footer">
+  <span>
+    © {year} {site.name} · {site.location}
+  </span>
+  <div>
+    <a href="/blog/">Blog</a>
+    <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+      LinkedIn
+    </a>
+    <a href={site.github} target="_blank" rel="noopener noreferrer">
+      GitHub
+    </a>
+  </div>
+</div>

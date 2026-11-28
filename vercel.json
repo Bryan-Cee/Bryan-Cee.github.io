@@ -1,18 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
+  "framework": "astro",
   "buildCommand": "npm run build",
-  "outputDirectory": "build/client",
+  "outputDirectory": "dist",
   "installCommand": "npm ci --include=dev",
   "trailingSlash": true,
-  "redirects": [
-    { "source": "/blog/", "destination": "/writing/", "permanent": true },
-    {
-      "source": "/blog/:path*/",
-      "destination": "/writing/:path*/",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -30,7 +22,7 @@
       ]
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/_astro/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

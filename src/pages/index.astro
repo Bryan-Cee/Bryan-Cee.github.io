@@ -1,0 +1,599 @@
+---
+import { getPosts } from '../lib/posts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import LogoMark from '../components/LogoMark.astro';
+import PostCard from '../components/PostCard.astro';
+import {
+  site,
+  stats,
+  focus,
+  microsoftResults,
+  microsoftTags,
+  designWork,
+  designSkills,
+  experience,
+  education,
+  services,
+  toolbox,
+} from '../data/site';
+
+const latest = (await getPosts()).slice(0, 3);
+---
+
+<BaseLayout>
+  <header class="dark">
+    <Nav current="home" />
+
+    <section id="top" class="container hero">
+      <div class="hero__text">
+        <div class="eyebrow">
+          Software engineer · Developer tools · Design &amp; frontend
+        </div>
+        <h1 class="h1">
+          I build developer tools that make engineers faster, and interfaces
+          people enjoy using<span class="amber-dot">.</span>
+        </h1>
+        <p class="lead">
+          By day I build developer tools at Microsoft for a monorepo of 4,000+
+          packages and 1,500+ builds a day. Design and frontend are where my
+          heart is: turning ideas into clear mockups, then into fast, accessible
+          React interfaces. 7+ years in, and open to select freelance projects.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--paper" href="#work">
+            See selected work
+          </a>
+          <a
+            class="btn btn--outline"
+            href={site.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+          </a>
+          <a
+            class="btn btn--outline"
+            href={site.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+      <figure class="portrait">
+        <div class="portrait__frame">
+          {site.portrait ? (
+            <img
+              src={site.portrait}
+              alt={`Portrait of ${site.name}`}
+              width="840"
+              height="1050"
+            />
+          ) : (
+            <>
+              <LogoMark size="78%" color="#252c38" class="portrait__mark" />
+              <div class="portrait__placeholder">
+                <span class="portrait__ph-title">Your portrait</span>
+                <span class="mono">Add public/images/portrait.jpg (4:5)</span>
+              </div>
+            </>
+          )}
+          <div class="portrait__chip">
+            <span class="dot"></span>Nairobi, KE
+          </div>
+        </div>
+        <figcaption class="mono">{site.name} — Bryce Cee</figcaption>
+      </figure>
+    </section>
+
+    <div class="container stats-wrap">
+      <dl class="stats">
+        {stats.map((s) => (
+          <div class="stat">
+            <dt>{s.label}</dt>
+            <dd class:list={[{ 'amber-dot': s.accent }]}>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </header>
+
+  <main>
+    <section class="container section" style="padding-top: 96px">
+      <h2 class="h2">What I focus on</h2>
+      <div class="grid">
+        {focus.map((f, i) => (
+          <div class:list={['card', { 'card--dark': f.passion }]}>
+            <div class="card__top">
+              <span class="mono">0{i + 1}</span>
+              {f.passion && <span class="tag">MY PASSION</span>}
+            </div>
+            <h3 style="font-size: 24px">{f.title}</h3>
+            <p class="body">{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="work" class="container section">
+      <h2 class="h2">Developer tools</h2>
+      <article class="feature">
+        <div class="feature__intro">
+          <div class="mono" style="color: var(--amber); font-size: 13px">
+            MICROSOFT · DEVELOPER PLATFORM · 2021–PRESENT
+          </div>
+          <h3 class="feature__title">
+            Faster builds, safer pipelines and AI in the loop for a
+            4,000-package monorepo
+          </h3>
+          <p class="body">
+            I build and operate developer tools, internal engineering products
+            and CI/CD workflows for one of Microsoft's largest JavaScript
+            monorepos, and I own work end to end, from RFC to rollout and
+            on-call.
+          </p>
+        </div>
+        <div class="results">
+          {microsoftResults.map((r) => (
+            <div class="result">
+              <div class="result__metric">{r.metric}</div>
+              <div class="result__title">{r.title}</div>
+              <p class="result__text">{r.text}</p>
+            </div>
+          ))}
+        </div>
+        <div class="pill-row">
+          {microsoftTags.map((t) => (
+            <span class="pill pill--dark">{t}</span>
+          ))}
+        </div>
+      </article>
+    </section>
+
+    <section id="design" class="container section">
+      <div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span class="dot"></span>
+          <span class="eyebrow eyebrow--light" style="font-size: 12px">
+            Where my heart is
+          </span>
+        </div>
+        <h2 class="h2">Design &amp; frontend</h2>
+        <p class="body" style="font-size: 17px">
+          I love the craft of interfaces: shaping an idea into a clear design,
+          then building it so it feels fast, works for everyone and holds
+          together as it grows.
+        </p>
+      </div>
+      <div class="grid grid--2">
+        {designWork.map((w) => (
+          <article class="card">
+            <div class="mono">{w.meta}</div>
+            <h3>{w.title}</h3>
+            <p class="body">{w.text}</p>
+            {w.link && (
+              <a
+                class="card__link"
+                href={w.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {w.link.label}
+              </a>
+            )}
+          </article>
+        ))}
+        <article class="card card--dashed">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="dot"></span>
+            <span class="mono">IN PROGRESS</span>
+          </div>
+          <h3>More work coming soon</h3>
+        </article>
+      </div>
+      <div class="pill-row">
+        {designSkills.map((s) => (
+          <span class="pill pill--outline">{s}</span>
+        ))}
+      </div>
+    </section>
+
+    <section id="experience" class="container section">
+      <h2 class="h2">Experience</h2>
+      <ol class="timeline">
+        {experience.map((e) => (
+          <li>
+            <div class="mono timeline__when">{e.when}</div>
+            <div class="timeline__body">
+              <div class="timeline__title">{e.title}</div>
+              <p class="body" style="font-size: 15px">
+                {e.text}
+              </p>
+            </div>
+          </li>
+        ))}
+        <li>
+          <div class="mono timeline__when">Education</div>
+          <div class="timeline__title">{education}</div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="services" class="container section">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 class="h2">How I can help</h2>
+        <p class="body" style="font-size: 17px">
+          I take on a small number of freelance projects alongside my role.
+        </p>
+      </div>
+      <div class="grid">
+        {services.map((s) => (
+          <div
+            class:list={['card', s.highlight ? 'card--dark' : 'card--outline']}
+          >
+            <h3 style="font-size: 22px">{s.title}</h3>
+            <p class="body" style="font-size: 15px">
+              {s.text}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {latest.length > 0 && (
+      <section class="container section">
+        <div class="section-head">
+          <h2 class="h2">From the blog</h2>
+          <a class="card__link" href="/blog/">
+            All posts →
+          </a>
+        </div>
+        <div class="grid">
+          {latest.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="container section toolbox-row" style="padding-bottom: 96px">
+      <div class="card toolbox">
+        <h2 style="font-size: 26px">Toolbox</h2>
+        <div class="pill-row">
+          {toolbox.map((t) => (
+            <span class="pill">{t}</span>
+          ))}
+        </div>
+      </div>
+      <div class="card talks">
+        <div class="mono" style="color: var(--ink)">
+          TALKS
+        </div>
+        <h2 style="font-size: 26px; line-height: 1.2">
+          Internal talks at Microsoft
+        </h2>
+        <p class="body" style="color: var(--ink); font-size: 15px">
+          Build systems, semantic-version analysis, AI tooling, agent
+          evaluation, and prompt and context engineering.
+        </p>
+        <a class="card__link" href="/blog/">
+          Read the blog →
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="dark">
+    <div class="container contact">
+      <div class="contact__text">
+        <h2 class="contact__title">
+          A product that needs to feel great, or a pipeline that needs to be
+          fast? Let's talk<span class="amber-dot">.</span>
+        </h2>
+        <p class="lead" style="font-size: 17px">
+          Open to freelance projects, roles, talks and conversations about
+          developer tools, design, frontend and AI engineering.
+        </p>
+      </div>
+      <div class="contact__links">
+        <a class="btn btn--amber" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
+        <a
+          class="btn btn--outline"
+          href={site.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          linkedin.com/in/bryan-cee
+        </a>
+        <a
+          class="btn btn--outline"
+          href={site.github}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          github.com/Bryan-Cee
+        </a>
+      </div>
+    </div>
+    <Footer />
+  </footer>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: 80px 64px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    align-items: center;
+  }
+  .hero__text {
+    flex: 999 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .portrait {
+    flex: 1 1 320px;
+    max-width: 420px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .portrait__frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 28px;
+    background: var(--ink-2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .portrait__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  :global(.portrait__mark) {
+    position: absolute;
+    right: -14%;
+    bottom: -10%;
+  }
+  .portrait__placeholder {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    padding: 24px;
+  }
+  .portrait__ph-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .portrait__placeholder .mono {
+    color: var(--on-dark-3);
+  }
+  .portrait__chip {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .portrait__chip .dot {
+    width: 8px;
+    height: 8px;
+  }
+  .portrait figcaption {
+    color: var(--on-dark-3);
+    font-size: 13px;
+  }
+
+  .stats-wrap {
+    padding-bottom: 72px;
+  }
+  .stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    border-top: 1px solid var(--line-dark);
+  }
+  .stat {
+    padding: 24px 24px 0 0;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+  }
+  .stat dt {
+    font-size: 14px;
+    color: var(--on-dark-3);
+  }
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 40px;
+  }
+
+  .card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card--dark .mono {
+    color: var(--on-dark-3);
+  }
+
+  .feature {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 24px;
+    padding: clamp(24px, 4vw, 48px);
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .feature__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 760px;
+  }
+  .feature__intro .body {
+    color: var(--on-dark-2);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .feature__title {
+    font-size: clamp(26px, 3vw, 34px);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+  }
+  .result {
+    background: var(--ink-2);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .result__metric {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 30px;
+    color: var(--amber);
+  }
+  .result__title {
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .result__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--on-dark-2);
+  }
+  .pill--dark {
+    background: transparent;
+    border: 1px solid var(--line-dark);
+    color: var(--on-dark-2);
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--white);
+    border-radius: var(--radius);
+  }
+  .timeline li {
+    padding: 28px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    border-bottom: 1px solid #ece9e2;
+  }
+  .timeline li:last-child {
+    border-bottom: none;
+  }
+  .timeline__when {
+    flex: 1 1 200px;
+    font-size: 13px;
+    padding-top: 4px;
+  }
+  .timeline__body {
+    flex: 999 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .timeline__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .timeline li > .timeline__title {
+    flex: 999 1 480px;
+    min-width: 0;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .toolbox-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .toolbox {
+    flex: 999 1 520px;
+    min-width: 0;
+    gap: 18px;
+  }
+  .talks {
+    flex: 1 1 320px;
+    background: var(--amber);
+  }
+  .talks .card__link {
+    color: var(--ink);
+  }
+
+  .contact {
+    padding-block: 96px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .contact__text {
+    flex: 999 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .contact__title {
+    font-weight: 700;
+    font-size: clamp(34px, 5vw, 60px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .contact__links {
+    flex: 1 1 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+</style>

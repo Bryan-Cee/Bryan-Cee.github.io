@@ -1,0 +1,102 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, readingTime, topicColor } from '../lib/posts';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { title, excerpt, date, topic, draft } = post.data;
+---
+
+<article class="post-card" data-topic={topic}>
+  <div class="post-card__meta">
+    <span class="post-card__topic">
+      <span
+        class="post-card__dot"
+        style={`background:${topicColor[topic]}`}
+      ></span>
+      {topic}
+    </span>
+    <span>
+      {formatDate(date)} · {readingTime(post.body)}
+    </span>
+  </div>
+  <h3 class="post-card__title">
+    <a href={`/blog/${post.id}/`}>{title}</a>
+  </h3>
+  <p class="post-card__excerpt">{excerpt}</p>
+  {draft && <span class="post-card__draft">Draft · only visible in dev</span>}
+  <span class="post-card__more" aria-hidden="true">
+    Read →
+  </span>
+</article>
+
+<style>
+  .post-card {
+    position: relative;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.15s ease;
+  }
+  .post-card:hover {
+    transform: translateY(-2px);
+  }
+  .post-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--slate);
+  }
+  .post-card__topic {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .post-card__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .post-card__title {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  .post-card__title a {
+    text-decoration: none;
+  }
+  /* Whole card is clickable via the title link */
+  .post-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .post-card__excerpt {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .post-card__more {
+    font-weight: 600;
+    font-size: 15px;
+    padding-top: 10px;
+    margin-top: auto;
+  }
+  .post-card__draft {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--mist);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+</style>

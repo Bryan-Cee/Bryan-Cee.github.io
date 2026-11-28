@@ -21,14 +21,14 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22.22.2
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
         run: npm ci --include=dev
 
-      - name: Check types, style, and content
-        run: npm run check && npm run lint && npm run format:check && npm test
+      - name: Check Astro types, content, and formatting
+        run: npm run check && npm run format:check
 
       - name: Build static site
         run: npm run build

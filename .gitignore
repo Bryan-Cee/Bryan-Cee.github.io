@@ -1,22 +1,10 @@
-# Build output
+node_modules/
 dist/
 .astro/
-.contentlayer/
-.yarn/
-build/
-.react-router/
+.env
+.env.*
+.DS_Store
 .vercel/
 playwright-report/
 test-results/
-
-# Dependencies
-node_modules/
-
-# Local environment
-.env
-.env.local
-.env.*.local
-
-# Logs and operating-system files
 *.log
-.DS_Store
