@@ -1,0 +1,290 @@
+---
+// Mouse-only signal cursor. Touch, editable fields, and forced colors stay native.
+---
+
+<div class="sc-ring" aria-hidden="true"></div>
+<div class="sc-dot" aria-hidden="true"></div>
+
+<style is:global>
+  .sc-ring,
+  .sc-dot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    translate: 0 0;
+    will-change: translate;
+  }
+  .sc-dot {
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--amber, #e9a23b);
+    scale: 1;
+    transition: opacity 0.2s;
+  }
+  .sc-ring {
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 1.5px solid var(--paper, #f5f3ee);
+    border-radius: 50%;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      opacity 0.2s;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-dot {
+      transition:
+        opacity 0.2s,
+        scale 0.15s;
+    }
+    .sc-ring {
+      transition:
+        width 0.25s,
+        height 0.25s,
+        margin 0.25s,
+        border-radius 0.25s,
+        background-color 0.25s,
+        border-color 0.25s,
+        opacity 0.2s;
+    }
+  }
+
+  html.sc-on .sc-ring,
+  html.sc-on .sc-dot {
+    opacity: 1;
+  }
+  html.sc-enabled,
+  html.sc-enabled * {
+    cursor: none;
+  }
+  html.sc-enabled
+    :is(
+      input,
+      textarea,
+      select,
+      [contenteditable]:not([contenteditable='false'])
+    ),
+  html.sc-enabled
+    :is(
+      input,
+      textarea,
+      select,
+      [contenteditable]:not([contenteditable='false'])
+    )
+    * {
+    cursor: auto;
+  }
+
+  .sc-ring.is-light {
+    border-color: var(--ink, #0e1116);
+  }
+  .sc-ring.is-link {
+    width: 58px;
+    height: 58px;
+    margin: -29px 0 0 -29px;
+    border-color: var(--amber, #e9a23b);
+    background-color: rgb(233 162 59 / 0.14);
+  }
+  .sc-dot.is-link {
+    scale: 1.6;
+  }
+  .sc-ring.is-link.is-amber {
+    border-color: var(--ink, #0e1116);
+    background-color: rgb(14 17 22 / 0.14);
+  }
+  .sc-dot.is-link.is-amber {
+    background: var(--ink, #0e1116);
+  }
+
+  .sc-ring.is-text {
+    width: 3px;
+    height: 28px;
+    margin: -14px 0 0 -1.5px;
+    border-radius: 2px;
+    background-color: var(--paper, #f5f3ee);
+  }
+  .sc-ring.is-text.is-light {
+    background-color: var(--ink, #0e1116);
+  }
+  .sc-dot.is-text {
+    opacity: 0 !important;
+  }
+  .sc-ring.is-down:not(.is-text) {
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+  }
+  .sc-ring.is-hidden,
+  .sc-dot.is-hidden {
+    opacity: 0 !important;
+  }
+
+  @media (pointer: coarse), (forced-colors: active) {
+    .sc-ring,
+    .sc-dot {
+      display: none;
+    }
+    html.sc-enabled,
+    html.sc-enabled * {
+      cursor: revert;
+    }
+  }
+</style>
+
+<script>
+  const finePointer = window.matchMedia('(pointer: fine)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const forcedColors = window.matchMedia('(forced-colors: active)');
+  const ring = document.querySelector<HTMLElement>('.sc-ring');
+  const dot = document.querySelector<HTMLElement>('.sc-dot');
+
+  if (ring && dot) {
+    const root = document.documentElement;
+    const LINK = 'a, button, [role="button"], label, summary, .btn';
+    const FIELD =
+      'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+    const TEXT =
+      'p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, figcaption, pre, code, td, th';
+    let mouseX = 0,
+      mouseY = 0,
+      ringX = 0,
+      ringY = 0;
+    let rafId = 0;
+    let first = true;
+    let lastTarget: Element | null = null;
+
+    const isLightSurface = (element: Element | null) => {
+      for (let node = element; node; node = node.parentElement) {
+        const rgb = getComputedStyle(node)
+          .backgroundColor.match(/^rgba?\((.+)\)$/)?.[1]
+          .match(/[\d.]+/g)
+          ?.map(Number);
+        if (rgb && (rgb[3] ?? 1) >= 0.9) {
+          return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 128;
+        }
+      }
+      return true;
+    };
+
+    const setState = (element: Element | null) => {
+      const isField = !!element?.closest(FIELD);
+      if (element === lastTarget) return isField;
+      lastTarget = element;
+      const isLink = !isField && !!element?.closest(LINK);
+      const isText = !isField && !isLink && !!element?.closest(TEXT);
+      const isAmber = isLink && !!element?.closest('.btn--amber');
+      for (const node of [ring, dot]) {
+        node.classList.toggle('is-hidden', isField);
+        node.classList.toggle('is-link', isLink);
+        node.classList.toggle('is-text', isText);
+        node.classList.toggle('is-amber', isAmber);
+      }
+      if (!isField) ring.classList.toggle('is-light', isLightSurface(element));
+      return isField;
+    };
+
+    const stopAnimation = () => {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+    const hide = () => {
+      root.classList.remove('sc-enabled', 'sc-on');
+      ring.classList.remove('is-down');
+      first = true;
+      lastTarget = null;
+      stopAnimation();
+    };
+    const renderRing = () => {
+      ring.style.translate = `${ringX}px ${ringY}px`;
+    };
+    const snapRing = () => {
+      stopAnimation();
+      ringX = mouseX;
+      ringY = mouseY;
+      renderRing();
+    };
+    const tick = () => {
+      const ease = reduceMotion.matches ? 1 : 0.18;
+      ringX += (mouseX - ringX) * ease;
+      ringY += (mouseY - ringY) * ease;
+      renderRing();
+      if (Math.abs(mouseX - ringX) > 0.1 || Math.abs(mouseY - ringY) > 0.1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (
+          !finePointer.matches ||
+          forcedColors.matches ||
+          event.pointerType !== 'mouse'
+        ) {
+          hide();
+          return;
+        }
+        const target = event.target instanceof Element ? event.target : null;
+        if (setState(target)) {
+          hide();
+          return;
+        }
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+        dot.style.translate = `${mouseX}px ${mouseY}px`;
+        if (
+          first ||
+          reduceMotion.matches ||
+          ring.classList.contains('is-link')
+        ) {
+          snapRing();
+          first = false;
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+        root.classList.add('sc-enabled', 'sc-on');
+      },
+      { passive: true },
+    );
+
+    document.addEventListener('pointerleave', hide);
+    window.addEventListener('blur', hide);
+    window.addEventListener('pointercancel', hide);
+    window.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse') {
+        hide();
+      } else if (root.classList.contains('sc-on')) {
+        ring.classList.add('is-down');
+      }
+    });
+    window.addEventListener('pointerup', () =>
+      ring.classList.remove('is-down'),
+    );
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!root.classList.contains('sc-on')) return;
+        if (setState(document.elementFromPoint(mouseX, mouseY))) hide();
+        else if (ring.classList.contains('is-link')) snapRing();
+      },
+      { passive: true, capture: true },
+    );
+    finePointer.addEventListener('change', () => {
+      if (!finePointer.matches) hide();
+    });
+    forcedColors.addEventListener('change', () => {
+      if (forcedColors.matches) hide();
+    });
+    reduceMotion.addEventListener('change', () => {
+      if (reduceMotion.matches && !first) snapRing();
+    });
+  }
+</script>

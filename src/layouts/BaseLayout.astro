@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import SignalCursor from '../components/SignalCursor.astro';
 
 interface Props {
   title?: string;
@@ -48,6 +49,7 @@ const socialImageAlt = `${site.brand} brand logo`;
     />
   </head>
   <body>
+    <SignalCursor />
     <slot />
     {import.meta.env.PROD && (
       <script

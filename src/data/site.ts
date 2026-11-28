@@ -1,7 +1,7 @@
 // All the portfolio's facts live here, so you can update them without touching layout code.
 
 export const site = {
-  name: 'Bryce Cheruiyot',
+  name: 'Brian Cheruiyot',
   brand: 'Bryce Cee',
   email: 'cheruiyotbryan@gmail.com',
   linkedin: 'https://www.linkedin.com/in/bryan-cee',

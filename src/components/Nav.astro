@@ -1,5 +1,6 @@
 ---
 import LogoMark from './LogoMark.astro';
+import { site } from '../data/site';
 
 interface Props {
   current?: 'home' | 'blog';
@@ -37,7 +38,7 @@ const section = (id: string) => (onHome ? `#${id}` : `/#${id}`);
     >
       Blog
     </a>
-    <a class="btn btn--amber" href={section('contact')}>
+    <a class="btn btn--amber" href={`mailto:${site.email}`}>
       Get in touch
     </a>
   </div>

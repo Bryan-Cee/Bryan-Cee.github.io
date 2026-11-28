@@ -1,9 +1,29 @@
 import { expect, test } from '@playwright/test';
+import { site } from '../src/data/site';
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://cloud.umami.is/**', (route) => route.abort());
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
+});
+
+test('branding and personal names stay distinct on published pages', async ({
+  page,
+}) => {
+  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(/Bryce Cee/);
+    await expect(page.locator('.footer')).toContainText('Brian Cheruiyot');
+    await expect(page.locator('body')).not.toContainText('Bryce Cheruiyot');
+    if (path === '/') {
+      await expect(page.locator('.portrait figcaption')).toHaveText(
+        /^Brian Cheruiyot\s+\u2014\s+Bryce Cee$/,
+      );
+    }
+    if (path === '/blog/hello-world/') {
+      await expect(page.locator('.author__name')).toHaveText('Brian Cheruiyot');
+    }
+  }
 });
 
 test.describe('social sharing', () => {
@@ -134,6 +154,47 @@ test('portfolio links navigate to sections and the new blog', async ({
   ).toHaveAttribute('aria-current', 'page');
 });
 
+test.describe('native contact links', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('Get in touch links open the configured email address without JavaScript', async ({
+    page,
+  }) => {
+    for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+      await page.goto(path);
+      const links = page.getByRole('link', {
+        name: /^get in touch$/i,
+      });
+      expect(await links.count()).toBeGreaterThan(0);
+      for (const link of await links.all()) {
+        await expect(link).toHaveAttribute('href', `mailto:${site.email}`);
+        expect(await link.getAttribute('target')).toBeNull();
+      }
+    }
+  });
+
+  test('social buttons render decorative logos in the hero and contact section', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    for (const href of [site.linkedin, site.github]) {
+      const buttons = page.locator(`a.btn[href="${href}"]`);
+      await expect(buttons).toHaveCount(2);
+      for (const button of await buttons.all()) {
+        const icon = button.locator('svg');
+        await expect(icon).toBeVisible();
+        await expect(icon).toHaveAttribute('aria-hidden', 'true');
+        const bounds = await icon.evaluate((element) => {
+          const bounds = (element as SVGSVGElement).getBBox();
+          return { width: bounds.width, height: bounds.height };
+        });
+        expect(bounds.width).toBeGreaterThan(0);
+        expect(bounds.height).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
 test('topic filters hide posts and restore the featured post', async ({
   page,
 }) => {
@@ -212,7 +273,7 @@ test('an external link opens a separate tab without access to the portfolio', as
   await popup.close();
 });
 
-test('published Markdown renders and links back to the portfolio', async ({
+test('published Markdown renders and links back to the blog', async ({
   page,
 }) => {
   await page.goto('/blog/');
@@ -220,12 +281,8 @@ test('published Markdown renders and links back to the portfolio', async ({
   await expect(page).toHaveURL(/\/blog\/hello-world\/$/);
   await expect(page.locator('.prose h2')).toHaveCount(2);
   await expect(page.locator('.prose blockquote')).toBeVisible();
-  await page
-    .locator('.prose')
-    .getByRole('link', { name: 'get in touch' })
-    .click();
-  await expect(page).toHaveURL(/\/#contact$/);
-  await expect(page.locator('#contact')).toBeInViewport();
+  await page.getByRole('link', { name: 'All posts' }).click();
+  await expect(page).toHaveURL(/\/blog\/$/);
 });
 
 test('newsletter shows coming soon instead of accepting email addresses', async ({
