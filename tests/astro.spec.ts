@@ -180,12 +180,30 @@ test('pages use the production domain and fit narrow screens', async ({
     );
     for (const width of [320, 300]) {
       await page.setViewportSize({ width, height: 812 });
-      const overflow = await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth >
-          document.documentElement.clientWidth,
-      );
-      expect(overflow, `${path} overflows at ${width}px`).toBe(false);
+      const layout = await page.evaluate(() => {
+        const clientWidth = document.documentElement.clientWidth;
+        return {
+          clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          overflowingElements: [...document.querySelectorAll('body *')]
+            .filter((element) => {
+              const box = element.getBoundingClientRect();
+              return box.width > 0 && box.right > clientWidth;
+            })
+            .map((element) => ({
+              tag: element.tagName,
+              className: element.getAttribute('class'),
+              right: element.getBoundingClientRect().right,
+              width: element.getBoundingClientRect().width,
+              font: getComputedStyle(element).fontFamily,
+              text: element.textContent?.trim().slice(0, 80),
+            })),
+        };
+      });
+      expect(
+        layout.scrollWidth,
+        `${path} overflows at ${width}px: ${JSON.stringify(layout)}`,
+      ).toBeLessThanOrEqual(layout.clientWidth);
     }
   }
 });
