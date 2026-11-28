@@ -2,7 +2,7 @@
 
 export const site = {
   name: 'Bryce Cheruiyot',
-  brand: 'bryce cee',
+  brand: 'Bryce Cee',
   email: 'cheruiyotbryan@gmail.com',
   linkedin: 'https://www.linkedin.com/in/bryan-cee',
   github: 'https://github.com/Bryan-Cee',

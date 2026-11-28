@@ -6,6 +6,96 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
 });
 
+test.describe('social sharing', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('cards expose Bryce Cee branding and the logo without JavaScript', async ({
+    page,
+  }) => {
+    for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+      await page.goto(path);
+      await expect(page).toHaveTitle(/Bryce Cee/);
+      const title = await page.title();
+      expect(title).not.toContain('Cheruiyot');
+      const description = await page
+        .locator('meta[name="description"]')
+        .getAttribute('content');
+      for (const selector of [
+        'meta[property="og:title"]',
+        'meta[name="twitter:title"]',
+      ]) {
+        await expect(page.locator(selector)).toHaveAttribute('content', title);
+      }
+      for (const selector of [
+        'meta[property="og:description"]',
+        'meta[name="twitter:description"]',
+      ]) {
+        await expect(page.locator(selector)).toHaveAttribute(
+          'content',
+          description!,
+        );
+      }
+      await expect(
+        page.locator('meta[property="og:site_name"]'),
+      ).toHaveAttribute('content', 'Bryce Cee');
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+        'content',
+        `https://iamcee.com${path}`,
+      );
+      for (const selector of [
+        'meta[property="og:image"]',
+        'meta[name="twitter:image"]',
+      ]) {
+        await expect(page.locator(selector)).toHaveAttribute(
+          'content',
+          'https://iamcee.com/social-card.png',
+        );
+      }
+      for (const selector of [
+        'meta[property="og:image:alt"]',
+        'meta[name="twitter:image:alt"]',
+      ]) {
+        await expect(page.locator(selector)).toHaveAttribute(
+          'content',
+          'Bryce Cee brand logo',
+        );
+      }
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+        'content',
+        'summary_large_image',
+      );
+    }
+  });
+
+  test('the sharing logo is a publicly served, decodable PNG', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const imageUrl = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute('content');
+    const width = await page
+      .locator('meta[property="og:image:width"]')
+      .getAttribute('content');
+    const height = await page
+      .locator('meta[property="og:image:height"]')
+      .getAttribute('content');
+    const response = await page.goto(new URL(imageUrl!).pathname);
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()['content-type']).toContain('image/png');
+    const dimensions = await page.locator('img').evaluate(async (element) => {
+      const image = element as HTMLImageElement;
+      await image.decode();
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    });
+    expect(dimensions).toEqual({ width: 1200, height: 630 });
+    expect(dimensions).toEqual({
+      width: Number(width),
+      height: Number(height),
+    });
+  });
+});
+
 test('production pages load the previous Umami tracker without a hostname filter', async ({
   page,
 }) => {
