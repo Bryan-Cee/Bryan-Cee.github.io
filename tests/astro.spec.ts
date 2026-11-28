@@ -178,12 +178,14 @@ test('pages use the production domain and fit narrow screens', async ({
       'href',
       `https://iamcee.com${path}`,
     );
-    await page.setViewportSize({ width: 320, height: 812 });
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth >
-        document.documentElement.clientWidth,
-    );
-    expect(overflow, `${path} overflows at 320px`).toBe(false);
+    for (const width of [320, 300]) {
+      await page.setViewportSize({ width, height: 812 });
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      );
+      expect(overflow, `${path} overflows at ${width}px`).toBe(false);
+    }
   }
 });

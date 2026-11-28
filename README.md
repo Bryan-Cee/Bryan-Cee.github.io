@@ -99,6 +99,8 @@ Fonts: Space Grotesk (headings), Inter (body), JetBrains Mono (labels and code).
 This repository's `vercel.json` selects Astro, builds with `npm run build`, and
 publishes `dist/` with trailing-slash URLs. The GitHub Actions workflow validates
 types, formatting, the production build and browser behavior; it does not deploy.
+Automatic GitHub Pages/Jekyll publishing is disabled. Vercel is the production
+host; there is no GitHub Pages deployment workflow in this repository.
 The previous React Router pages, content, assets and redirects are not retained.
 
 Push the repo to GitHub, then import it into any of these (all auto-detect Astro, build with `npm run build`, publish `dist/`):
