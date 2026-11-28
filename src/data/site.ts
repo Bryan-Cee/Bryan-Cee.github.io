@@ -103,13 +103,11 @@ export const designWork = [
 ];
 
 export const designSkills = [
-  'Figma',
   'Design systems',
   'Storybook',
   'Accessibility',
   'Web performance',
   'Tailwind CSS',
-  'Material UI',
   'React Native · Expo',
 ];
 
@@ -132,7 +130,7 @@ export const experience = [
   {
     when: '2019 — 2021',
     title: 'Techno Brain Group · Software Development Engineer',
-    text: 'Moved a monolithic AngularJS app towards microservices with a React and TypeScript frontend, lifting feature-completion rate by about 40%.',
+    text: 'Moved a monolithic AngularJS app to React and TypeScript frontend, lifting feature-completion rate by about 40%.',
   },
   {
     when: '2018 — 2019',
