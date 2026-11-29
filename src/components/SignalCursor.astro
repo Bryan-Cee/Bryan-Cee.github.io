@@ -286,5 +286,20 @@
     reduceMotion.addEventListener('change', () => {
       if (reduceMotion.matches && !first) snapRing();
     });
+    const refreshSurface = () => {
+      if (!root.classList.contains('sc-on')) return;
+      lastTarget = null;
+      if (setState(document.elementFromPoint(mouseX, mouseY))) hide();
+    };
+    window
+      .matchMedia('(prefers-color-scheme: dark)')
+      .addEventListener('change', refreshSurface);
+    const scheme = document.querySelector('meta[name="color-scheme"]');
+    if (scheme) {
+      new MutationObserver(refreshSurface).observe(scheme, {
+        attributes: true,
+        attributeFilter: ['content'],
+      });
+    }
   }
 </script>

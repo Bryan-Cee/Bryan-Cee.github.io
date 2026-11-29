@@ -1,5 +1,8 @@
 ---
 import LogoMark from './LogoMark.astro';
+import ThemeControl from './ThemeControl.astro';
+import MobileNav from './MobileNav.astro';
+import SocialIcon from './SocialIcon.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -9,37 +12,51 @@ const { current = 'home' } = Astro.props;
 const onHome = current === 'home';
 // On the home page, section links scroll; elsewhere they go back to the home page section.
 const section = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+const links = [
+  { label: 'Work', href: section('work') },
+  { label: 'Design', href: section('design') },
+  { label: 'Experience', href: section('experience') },
+  { label: 'Services', href: section('services') },
+  { label: 'Blog', href: '/blog/' },
+];
 ---
 
-<nav class="container nav" aria-label="Main">
+<div class="container nav">
   <a href="/" class="brand">
-    <LogoMark />
+    <LogoMark color="currentColor" />
     <span class="brand__name">
       bryce cee<span class="amber-dot">.</span>
     </span>
   </a>
-  <div class="nav__links">
-    <a class="nav__link" href={section('work')}>
-      Work
-    </a>
-    <a class="nav__link" href={section('design')}>
-      Design
-    </a>
-    <a class="nav__link" href={section('experience')}>
-      Experience
-    </a>
-    <a class="nav__link" href={section('services')}>
-      Services
-    </a>
-    <a
-      class="nav__link"
-      href="/blog/"
-      aria-current={current === 'blog' ? 'page' : undefined}
-    >
-      Blog
-    </a>
-    <a class="btn btn--amber" href={`mailto:${site.email}`}>
+  <nav class="nav__links" aria-label="Main">
+    <ol class="nav__list">
+      {links.map((link, index) => (
+        <li>
+          <a
+            class="nav__link"
+            href={link.href}
+            aria-current={
+              link.label === 'Blog' && current === 'blog' ? 'page' : undefined
+            }
+          >
+            <span class="nav__number" aria-hidden="true">
+              0{index + 1}
+            </span>
+            <span class="nav__label">{link.label}</span>
+            <span class="nav__arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <a class="btn btn--amber nav__contact" href={`mailto:${site.email}`}>
+      <SocialIcon name="email" defineSymbol />
       Get in touch
     </a>
+  </nav>
+  <div class="nav__actions">
+    <ThemeControl />
+    <MobileNav />
   </div>
-</nav>
+</div>

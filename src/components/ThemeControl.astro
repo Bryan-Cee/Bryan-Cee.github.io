@@ -1,0 +1,133 @@
+<div class="theme-control" hidden>
+  <button type="button" class="theme-trigger">
+    <span class="theme-action" data-theme-target="light">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+      </svg>
+      <span class="sr-only">Switch to light theme</span>
+    </span>
+    <span class="theme-action" data-theme-target="dark">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z" />
+      </svg>
+      <span class="sr-only">Switch to dark theme</span>
+    </span>
+  </button>
+</div>
+
+<script>
+  const controls = document.querySelectorAll<HTMLElement>('.theme-control');
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="color-scheme"]',
+  );
+
+  if (controls.length && meta) {
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () =>
+      meta.content === 'dark' || (meta.content !== 'light' && system.matches);
+    const sync = () => {
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((item) => {
+          item.content = isDark() ? '#0e1116' : '#f5f3ee';
+        });
+    };
+
+    controls.forEach((control) => {
+      control
+        .querySelector<HTMLButtonElement>('.theme-trigger')!
+        .addEventListener('click', () => {
+          const target = isDark() ? 'light' : 'dark';
+          const useSystem = target === (system.matches ? 'dark' : 'light');
+          meta.content = useSystem ? 'light dark' : target;
+          try {
+            if (useSystem) localStorage.removeItem('color-scheme');
+            else localStorage.setItem('color-scheme', target);
+          } catch {}
+          sync();
+        });
+    });
+    system.addEventListener('change', sync);
+    window.addEventListener('storage', (event) => {
+      if (event.key !== 'color-scheme' && event.key !== null) return;
+      meta.content =
+        event.newValue === 'light' || event.newValue === 'dark'
+          ? event.newValue
+          : 'light dark';
+      sync();
+    });
+    sync();
+    controls.forEach((control) => {
+      control.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .theme-control {
+    position: relative;
+    margin-left: 4px;
+  }
+  .theme-trigger {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--outline);
+    background: transparent;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .theme-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .theme-action[data-theme-target='light'] {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(
+        :root:not(:has(> head > meta[name='color-scheme'][content='light']))
+      )
+      .theme-action[data-theme-target='light'] {
+      display: inline-flex;
+    }
+    :global(
+        :root:not(:has(> head > meta[name='color-scheme'][content='light']))
+      )
+      .theme-action[data-theme-target='dark'] {
+      display: none;
+    }
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark']))
+    .theme-action[data-theme-target='light'] {
+    display: inline-flex;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark']))
+    .theme-action[data-theme-target='dark'] {
+    display: none;
+  }
+</style>

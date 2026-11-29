@@ -30,6 +30,18 @@ Tracking is disabled in `npm run dev`. Browser tests block Umami requests to
 avoid recording test pageviews. The tracker is deferred and fetched at low
 priority so it does not block page rendering.
 
+## Theme
+
+The portfolio and blog follow the system color scheme by default. The circular
+theme button switches immediately between light and dark. An override persists
+in browser storage and syncs across tabs. Toggling back to the current system
+theme clears the override and restores automatic changes. Without JavaScript,
+pages still follow the system preference.
+
+On mobile, the compact header opens a full-screen, numbered navigation menu.
+Escape, the close button, and navigation links dismiss it. The same navigation
+tree is restored inline on desktop; links remain usable without JavaScript.
+
 ## Write a blog post
 
 1. Copy `src/content/blog/_template.md` to a new file, e.g. `src/content/blog/my-post.md`.

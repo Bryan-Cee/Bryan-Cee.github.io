@@ -1,0 +1,335 @@
+---
+import LogoMark from './LogoMark.astro';
+import ThemeControl from './ThemeControl.astro';
+import SocialIcon from './SocialIcon.astro';
+import { site } from '../data/site';
+---
+
+<button
+  type="button"
+  class="mobile-menu-trigger"
+  aria-label="Open menu"
+  aria-controls="mobile-menu"
+  aria-expanded="false"
+  hidden
+>
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <path d="M4 8h16M4 16h10" />
+    <circle cx="19" cy="16" r="1.6" fill="var(--amber)" stroke="none" />
+  </svg>
+</button>
+
+<dialog id="mobile-menu" class="mobile-menu" aria-label="Navigation menu">
+  <header class="mobile-menu__header">
+    <a href="/" class="brand">
+      <LogoMark size={30} color="currentColor" />
+      <span class="brand__name">
+        bryce cee<span class="amber-dot">.</span>
+      </span>
+    </a>
+    <div class="nav__actions">
+      <ThemeControl />
+      <button
+        type="button"
+        class="mobile-menu-close"
+        aria-label="Close menu"
+        autofocus
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-menu__body">
+    <div class="mobile-links-slot"></div>
+    <div class="mobile-menu__social">
+      <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+        <SocialIcon
+          name="linkedin"
+          defineSymbol
+          namespace="mobile-social-icon"
+        />
+        LinkedIn
+      </a>
+      <a href={site.github} target="_blank" rel="noopener noreferrer">
+        <SocialIcon name="github" defineSymbol namespace="mobile-social-icon" />
+        GitHub
+      </a>
+    </div>
+    <div class="mobile-menu__meta">
+      <span>{site.email}</span>
+      <span class="mobile-menu__location">
+        <span class="dot"></span>Nairobi, KE
+      </span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.nav');
+  const links = document.querySelector<HTMLElement>('.nav__links');
+  const dialog = document.querySelector<HTMLDialogElement>('#mobile-menu');
+  const trigger = document.querySelector<HTMLButtonElement>(
+    '.mobile-menu-trigger',
+  );
+
+  if (
+    nav &&
+    links &&
+    dialog &&
+    trigger &&
+    typeof dialog.showModal === 'function'
+  ) {
+    const parent = links.parentElement!;
+    const next = links.nextSibling;
+    const slot = dialog.querySelector<HTMLElement>('.mobile-links-slot')!;
+    const brand = nav.querySelector<HTMLElement>('.brand')!;
+    const actions = nav.querySelector<HTMLElement>('.nav__actions')!;
+    const list = links.querySelector<HTMLElement>('.nav__list')!;
+    const contact = links.querySelector<HTMLElement>('.nav__contact')!;
+    const number = (value: string) => parseFloat(value) || 0;
+    let requiredWidth = 0;
+
+    const updateLayout = () => {
+      if (dialog.open) {
+        if (nav.clientWidth >= requiredWidth) dialog.close();
+        return;
+      }
+      // Measure the inline row, not its compact presentation.
+      nav.removeAttribute('data-mobile-collapsed');
+      const navStyle = getComputedStyle(nav);
+      const linkStyle = getComputedStyle(links);
+      const listStyle = getComputedStyle(list);
+      requiredWidth =
+        brand.getBoundingClientRect().width +
+        actions.getBoundingClientRect().width +
+        [...list.children].reduce(
+          (width, item) => width + item.getBoundingClientRect().width,
+          0,
+        ) +
+        number(listStyle.columnGap) * (list.children.length - 1) +
+        contact.getBoundingClientRect().width +
+        number(getComputedStyle(contact).marginInlineStart) +
+        number(linkStyle.columnGap) +
+        number(navStyle.columnGap) * 2 +
+        number(navStyle.paddingInlineStart) +
+        number(navStyle.paddingInlineEnd);
+      nav.toggleAttribute(
+        'data-mobile-collapsed',
+        nav.clientWidth < requiredWidth,
+      );
+    };
+
+    trigger.addEventListener('click', () => {
+      if (!nav.hasAttribute('data-mobile-collapsed') || dialog.open) return;
+      // Move the existing navigation tree instead of duplicating links.
+      slot.append(links);
+      dialog.showModal();
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    dialog
+      .querySelector<HTMLButtonElement>('.mobile-menu-close')!
+      .addEventListener('click', () => {
+        dialog.close();
+      });
+    dialog.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener('close', () => {
+      parent.insertBefore(links, next);
+      trigger.setAttribute('aria-expanded', 'false');
+      updateLayout();
+    });
+    const resize = new ResizeObserver(updateLayout);
+    resize.observe(nav);
+    resize.observe(list);
+    resize.observe(actions);
+    trigger.hidden = false;
+    updateLayout();
+  }
+</script>
+
+<style>
+  .mobile-menu-trigger {
+    display: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .mobile-menu {
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .mobile-menu[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .mobile-menu::backdrop {
+    background: var(--bg);
+  }
+  .mobile-menu__header {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    height: 68px;
+    padding: 0 16px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--mobile-line);
+  }
+  .mobile-menu-close {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--text);
+    background: var(--text);
+    color: var(--bg);
+    cursor: pointer;
+  }
+  .mobile-menu__body {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mobile-links-slot {
+    flex: 1 0 auto;
+    display: flex;
+  }
+  .mobile-menu :global(.nav__links) {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+  .mobile-menu :global(.nav__list) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .mobile-menu :global(.nav__list li) {
+    border-bottom: 1px solid var(--mobile-line);
+  }
+  .mobile-menu :global(.nav__link) {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 18px 0;
+    color: var(--text);
+  }
+  .mobile-menu :global(.nav__number) {
+    display: block;
+    width: 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .mobile-menu :global(.nav__label) {
+    flex: 1;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: -0.03em;
+  }
+  .mobile-menu :global(.nav__arrow) {
+    display: block;
+    font-size: 20px;
+    color: var(--muted);
+  }
+  .mobile-menu :global(.nav__contact.btn) {
+    margin: auto 0 0;
+    padding: 17px 24px;
+    font-size: 17px;
+    text-align: center;
+  }
+  .mobile-menu__social {
+    display: flex;
+    gap: 10px;
+  }
+  .mobile-menu__social a {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+  .mobile-menu__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .mobile-menu__location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mobile-menu__location :global(.dot) {
+    width: 7px;
+    height: 7px;
+  }
+  :global(html:has(.mobile-menu[open])) {
+    overflow: hidden;
+  }
+  :global(.nav[data-mobile-collapsed]) .mobile-menu-trigger:not([hidden]) {
+    display: inline-flex;
+  }
+</style>

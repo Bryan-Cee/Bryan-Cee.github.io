@@ -187,11 +187,15 @@ test('portfolio links navigate to sections and the new blog', async ({
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  if (await menu.isVisible()) await menu.click();
   await nav.getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page).toHaveURL(/\/#work$/);
   await expect(page.locator('#work')).toBeInViewport();
+  if (await menu.isVisible()) await menu.click();
   await nav.getByRole('link', { name: 'Blog', exact: true }).click();
   await expect(page).toHaveURL(/\/blog\/$/);
+  if (await menu.isVisible()) await menu.click();
   await expect(
     nav.getByRole('link', { name: 'Blog', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
@@ -213,6 +217,18 @@ test.describe('native contact links', () => {
         await expect(link).toHaveAttribute('href', `mailto:${site.email}`);
         expect(await link.getAttribute('target')).toBeNull();
       }
+      const icon = page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'Get in touch' })
+        .locator('svg');
+      await expect(icon).toBeVisible();
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+      const bounds = await icon.evaluate((element) => {
+        const bounds = (element as SVGSVGElement).getBBox();
+        return { width: bounds.width, height: bounds.height };
+      });
+      expect(bounds.width).toBeGreaterThan(0);
+      expect(bounds.height).toBeGreaterThan(0);
     }
   });
 

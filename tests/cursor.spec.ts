@@ -23,13 +23,13 @@ test('signal cursor tracks the mouse and changes with hover and press states', a
   await expect(ring).toHaveCSS('pointer-events', 'none');
   await page.locator('h1').hover();
   await expect(ring).toHaveClass(/is-text/);
-  await expect(ring).not.toHaveClass(/is-light/);
+  await expect(ring).toHaveClass(/is-light/);
   await expect(dot).toHaveCSS('opacity', '0');
   await page.locator('.card:not(.card--dark) h3').first().hover();
   await expect(ring).toHaveClass(/is-light/);
   await page.locator('.card--dark .body').first().hover();
   await expect(ring).not.toHaveClass(/is-light/);
-  const button = page.locator('nav .btn--amber');
+  const button = page.locator('.contact__links .btn--amber');
   await button.evaluate((element) => {
     element.addEventListener('click', (event) => event.preventDefault(), {
       once: true,
@@ -60,7 +60,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await page.emulateMedia({ reducedMotion });
     await page.goto('/');
     await page.mouse.move(4, 4);
-    const button = page.locator('nav .btn--amber');
+    const button = page.locator('.contact__links .btn--amber');
     await button.hover();
     const samples = await button.evaluate(async (element) => {
       const ring = document.querySelector<HTMLElement>('.sc-ring')!;
@@ -291,6 +291,8 @@ test.describe('touch cursor fallback', () => {
     await page.mouse.move(40, 250);
     await expect(page.locator('html')).not.toHaveClass(/sc-enabled/);
     await expect(page.locator('.sc-ring')).toBeHidden();
+    const menu = page.getByRole('button', { name: 'Open menu' });
+    if (await menu.isVisible()) await menu.tap();
     await page
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Blog', exact: true })

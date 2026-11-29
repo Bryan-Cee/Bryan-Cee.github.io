@@ -24,7 +24,7 @@ const more = posts
 ---
 
 <BaseLayout title={`${title} · Bryce Cee`} description={excerpt}>
-  <header class="dark">
+  <header class="site-header">
     <Nav current="blog" />
     <div class="container article-head">
       <a href="/blog/" class="back">
@@ -101,14 +101,14 @@ const more = posts
     gap: 20px;
   }
   .back {
-    color: var(--on-dark-2);
+    color: var(--text-2);
     text-decoration: none;
     font-size: 15px;
     padding: 10px 0;
     align-self: flex-start;
   }
   .back:hover {
-    color: var(--paper);
+    color: var(--text);
   }
   .article-meta {
     display: flex;
@@ -117,7 +117,7 @@ const more = posts
     align-items: center;
     font-family: var(--font-mono);
     font-size: 13px;
-    color: var(--on-dark-3);
+    color: var(--muted);
   }
   .article-topic {
     display: flex;
@@ -154,7 +154,7 @@ const more = posts
     padding-top: 64px;
     font-size: 18px;
     line-height: 1.75;
-    color: #1f242c;
+    color: var(--text-2);
   }
   .prose :global(h2) {
     font-size: 30px;
@@ -170,7 +170,7 @@ const more = posts
     margin: 0 0 1.2em;
   }
   .prose :global(a) {
-    color: var(--ink);
+    color: var(--text);
     text-decoration-color: var(--amber);
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
@@ -197,7 +197,7 @@ const more = posts
   .prose :global(code) {
     font-family: var(--font-mono);
     font-size: 0.85em;
-    background: #ece9e2;
+    background: var(--line);
     padding: 2px 6px;
     border-radius: 6px;
   }
@@ -223,7 +223,7 @@ const more = posts
   .prose :global(hr) {
     border: none;
     height: 1px;
-    background: var(--mist);
+    background: var(--border);
     margin: 3em 0;
   }
   .prose :global(table) {
@@ -238,13 +238,13 @@ const more = posts
   .prose :global(td) {
     text-align: left;
     padding: 10px 12px;
-    border-bottom: 1px solid var(--mist);
+    border-bottom: 1px solid var(--border);
   }
 
   .author {
     max-width: 720px;
     margin: 64px auto 0;
-    background: var(--white);
+    background: var(--surface);
     border-radius: var(--radius);
     padding: 28px 32px;
     display: flex;

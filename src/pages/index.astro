@@ -24,7 +24,7 @@ const latest = (await getPosts()).slice(0, 3);
 ---
 
 <BaseLayout>
-  <header class="dark">
+  <header class="site-header">
     <Nav current="home" />
 
     <section id="top" class="container hero">
@@ -389,7 +389,7 @@ const latest = (await getPosts()).slice(0, 3);
     font-size: 18px;
   }
   .portrait__placeholder .mono {
-    color: var(--on-dark-3);
+    color: var(--muted);
   }
   .portrait__chip {
     position: absolute;
@@ -399,6 +399,7 @@ const latest = (await getPosts()).slice(0, 3);
     align-items: center;
     gap: 8px;
     background: var(--ink);
+    color: var(--paper);
     border-radius: 999px;
     padding: 8px 14px;
     font-family: var(--font-mono);
@@ -409,7 +410,7 @@ const latest = (await getPosts()).slice(0, 3);
     height: 8px;
   }
   .portrait figcaption {
-    color: var(--on-dark-3);
+    color: var(--muted);
     font-size: 13px;
   }
 
@@ -420,7 +421,7 @@ const latest = (await getPosts()).slice(0, 3);
     margin: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    border-top: 1px solid var(--line-dark);
+    border-top: 1px solid var(--border);
   }
   .stat {
     padding: 24px 24px 0 0;
@@ -430,7 +431,7 @@ const latest = (await getPosts()).slice(0, 3);
   }
   .stat dt {
     font-size: 14px;
-    color: var(--on-dark-3);
+    color: var(--muted);
   }
   .stat dd {
     margin: 0;
@@ -449,7 +450,7 @@ const latest = (await getPosts()).slice(0, 3);
   }
 
   .feature {
-    background: var(--ink);
+    background: var(--inv-bg);
     color: var(--paper);
     border-radius: 24px;
     padding: clamp(24px, 4vw, 48px);
@@ -514,7 +515,7 @@ const latest = (await getPosts()).slice(0, 3);
     margin: 0;
     padding: 0;
     list-style: none;
-    background: var(--white);
+    background: var(--surface);
     border-radius: var(--radius);
   }
   .timeline li {
@@ -522,7 +523,7 @@ const latest = (await getPosts()).slice(0, 3);
     display: flex;
     flex-wrap: wrap;
     gap: 8px 32px;
-    border-bottom: 1px solid #ece9e2;
+    border-bottom: 1px solid var(--line);
   }
   .timeline li:last-child {
     border-bottom: none;
@@ -570,6 +571,7 @@ const latest = (await getPosts()).slice(0, 3);
   .talks {
     flex: 1 1 320px;
     background: var(--amber);
+    color: var(--ink);
   }
   .talks .card__link {
     color: var(--ink);
