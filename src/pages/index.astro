@@ -72,8 +72,9 @@ const latest = (await getPosts()).slice(0, 3);
             <img
               src={site.portrait}
               alt={`Portrait of ${site.name}`}
-              width="840"
-              height="1050"
+              width="707"
+              height="944"
+              fetchpriority="high"
             />
           ) : (
             <>

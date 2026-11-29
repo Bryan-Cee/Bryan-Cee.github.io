@@ -26,6 +26,49 @@ test('branding and personal names stay distinct on published pages', async ({
   }
 });
 
+test.describe('portrait', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the added portrait renders in the hero without JavaScript', async ({
+    page,
+  }) => {
+    const imageResponse = page.waitForResponse('**/images/portrait.jpg');
+    await page.goto('/');
+    const response = await imageResponse;
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('image/jpeg');
+    const image = page.getByRole('img', {
+      name: `Portrait of ${site.name}`,
+    });
+    await expect(image).toBeVisible();
+    await expect(page.locator('.portrait__placeholder')).toHaveCount(0);
+    const dimensions = await image.evaluate(async (element) => {
+      const image = element as HTMLImageElement;
+      await image.decode();
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    });
+    expect(dimensions.width).toBeGreaterThan(0);
+    expect(dimensions.height).toBeGreaterThan(0);
+    await expect(image).toHaveAttribute('width', String(dimensions.width));
+    await expect(image).toHaveAttribute('height', String(dimensions.height));
+  });
+});
+
+test('published pages do not load the unused brand assets', async ({
+  page,
+}) => {
+  const assetRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/bryce-cee-assets/')) {
+      assetRequests.push(request.url());
+    }
+  });
+  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+    await page.goto(path);
+  }
+  expect(assetRequests).toEqual([]);
+});
+
 test.describe('social sharing', () => {
   test.use({ javaScriptEnabled: false });
 

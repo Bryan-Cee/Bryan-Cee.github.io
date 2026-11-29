@@ -7,8 +7,7 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/bryan-cee',
   github: 'https://github.com/Bryan-Cee',
   location: 'Nairobi, Kenya',
-  // Put your photo at public/images/portrait.jpg and set this to '/images/portrait.jpg'.
-  portrait: null as string | null,
+  portrait: '/images/portrait.jpg' as string | null,
 };
 
 export const topics = [
