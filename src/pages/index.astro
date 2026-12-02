@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import LogoMark from '../components/LogoMark.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import PostCard from '../components/PostCard.astro';
+import FollowAlong from '../components/FollowAlong.astro';
 import {
   site,
   stats,
@@ -185,6 +186,7 @@ const latest = (await getPosts()).slice(0, 3);
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <SocialIcon name="external" defineSymbol />
                 {w.link.label}
               </a>
             )}
@@ -288,6 +290,7 @@ const latest = (await getPosts()).slice(0, 3);
         </a>
       </div>
     </section>
+    <FollowAlong />
   </main>
 
   <footer id="contact" class="dark">
@@ -326,7 +329,7 @@ const latest = (await getPosts()).slice(0, 3);
         </a>
       </div>
     </div>
-    <Footer />
+    <Footer channels />
   </footer>
 </BaseLayout>
 

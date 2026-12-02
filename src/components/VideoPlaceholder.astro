@@ -1,0 +1,83 @@
+---
+import LogoMark from './LogoMark.astro';
+
+interface Props {
+  trailer?: boolean;
+}
+const { trailer = false } = Astro.props;
+---
+
+<div
+  class:list={['video-placeholder', { 'video-placeholder--trailer': trailer }]}
+  aria-hidden="true"
+>
+  {trailer && (
+    <LogoMark size="62%" color="#252c38" class="video-placeholder__mark" />
+  )}
+  <span class="video-placeholder__play"></span>
+  <span class="video-placeholder__status">
+    {trailer ? 'Trailer · Coming soon' : 'Coming soon'}
+  </span>
+</div>
+
+<style>
+  .video-placeholder {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    min-inline-size: 0;
+    border-radius: 16px;
+    background: var(--ink-2);
+    overflow: clip;
+  }
+  .video-placeholder--trailer {
+    flex: 999 1 520px;
+  }
+  :global(.video-placeholder__mark) {
+    position: absolute;
+    inset-inline-end: -10%;
+    inset-block-end: -18%;
+  }
+  .video-placeholder__play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .video-placeholder__play::after {
+    content: '';
+    inline-size: 25%;
+    block-size: 32%;
+    background: var(--ink);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    translate: 12% 0;
+  }
+  .video-placeholder--trailer .video-placeholder__play {
+    inline-size: min(70px, 20%);
+  }
+  .video-placeholder__status {
+    position: absolute;
+    inset-inline-end: 12px;
+    inset-block-end: 10px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .video-placeholder--trailer .video-placeholder__status {
+    inset-inline: 18px;
+    inset-block-end: 16px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--on-dark-3);
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+</style>

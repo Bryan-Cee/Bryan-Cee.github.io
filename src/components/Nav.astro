@@ -3,25 +3,33 @@ import LogoMark from './LogoMark.astro';
 import ThemeControl from './ThemeControl.astro';
 import MobileNav from './MobileNav.astro';
 import SocialIcon from './SocialIcon.astro';
+import ExploreNav from './ExploreNav.astro';
 import { site } from '../data/site';
 
 interface Props {
-  current?: 'home' | 'blog';
+  current?: 'home' | 'blog' | 'content' | 'lab';
 }
 const { current = 'home' } = Astro.props;
 const onHome = current === 'home';
+const secondary = !onHome;
 // On the home page, section links scroll; elsewhere they go back to the home page section.
 const section = (id: string) => (onHome ? `#${id}` : `/#${id}`);
-const links = [
-  { label: 'Work', href: section('work') },
-  { label: 'Design', href: section('design') },
-  { label: 'Experience', href: section('experience') },
-  { label: 'Services', href: section('services') },
-  { label: 'Blog', href: '/blog/' },
-];
+const links = secondary
+  ? [
+      { label: 'Portfolio', href: '/' },
+      { label: 'Blog', href: '/blog/' },
+      { label: 'Videos & posts', href: '/content/' },
+      { label: 'The Lab', href: '/lab/' },
+    ]
+  : [
+      { label: 'Work', href: section('work') },
+      { label: 'Design', href: section('design') },
+      { label: 'Experience', href: section('experience') },
+      { label: 'Services', href: section('services') },
+    ];
 ---
 
-<div class="container nav">
+<div class:list={['container', 'nav', { 'nav--secondary': secondary }]}>
   <a href="/" class="brand">
     <LogoMark color="currentColor" />
     <span class="brand__name">
@@ -35,9 +43,7 @@ const links = [
           <a
             class="nav__link"
             href={link.href}
-            aria-current={
-              link.label === 'Blog' && current === 'blog' ? 'page' : undefined
-            }
+            aria-current={link.href === `/${current}/` ? 'page' : undefined}
           >
             <span class="nav__number" aria-hidden="true">
               0{index + 1}
@@ -49,6 +55,7 @@ const links = [
           </a>
         </li>
       ))}
+      {!secondary && <ExploreNav current={current} />}
     </ol>
     <a class="btn btn--amber nav__contact" href={`mailto:${site.email}`}>
       <SocialIcon name="email" defineSymbol />
@@ -60,3 +67,12 @@ const links = [
     <MobileNav />
   </div>
 </div>
+
+<style>
+  .nav :global(.nav__list) {
+    align-items: center;
+  }
+  .nav--secondary > .nav__links {
+    margin-inline-start: auto;
+  }
+</style>

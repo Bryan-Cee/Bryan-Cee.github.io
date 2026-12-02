@@ -10,7 +10,13 @@ test.beforeEach(async ({ page }) => {
 test('branding and personal names stay distinct on published pages', async ({
   page,
 }) => {
-  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+  for (const path of [
+    '/',
+    '/blog/',
+    '/content/',
+    '/lab/',
+    '/blog/hello-world/',
+  ]) {
     await page.goto(path);
     await expect(page).toHaveTitle(/Bryce Cee/);
     await expect(page.locator('.footer')).toContainText('Brian Cheruiyot');
@@ -63,7 +69,13 @@ test('published pages do not load the unused brand assets', async ({
       assetRequests.push(request.url());
     }
   });
-  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+  for (const path of [
+    '/',
+    '/blog/',
+    '/content/',
+    '/lab/',
+    '/blog/hello-world/',
+  ]) {
     await page.goto(path);
   }
   expect(assetRequests).toEqual([]);
@@ -75,7 +87,13 @@ test.describe('social sharing', () => {
   test('cards expose Bryce Cee branding and the logo without JavaScript', async ({
     page,
   }) => {
-    for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+    for (const path of [
+      '/',
+      '/blog/',
+      '/content/',
+      '/lab/',
+      '/blog/hello-world/',
+    ]) {
       await page.goto(path);
       await expect(page).toHaveTitle(/Bryce Cee/);
       const title = await page.title();
@@ -162,7 +180,13 @@ test.describe('social sharing', () => {
 test('production pages load the previous Umami tracker without a hostname filter', async ({
   page,
 }) => {
-  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+  for (const path of [
+    '/',
+    '/blog/',
+    '/content/',
+    '/lab/',
+    '/blog/hello-world/',
+  ]) {
     const trackerRequest = page.waitForRequest(
       'https://cloud.umami.is/script.js',
     );
@@ -193,6 +217,7 @@ test('portfolio links navigate to sections and the new blog', async ({
   await expect(page).toHaveURL(/\/#work$/);
   await expect(page.locator('#work')).toBeInViewport();
   if (await menu.isVisible()) await menu.click();
+  await nav.getByRole('button', { name: 'Blog, videos & lab' }).click();
   await nav.getByRole('link', { name: 'Blog', exact: true }).click();
   await expect(page).toHaveURL(/\/blog\/$/);
   if (await menu.isVisible()) await menu.click();
@@ -207,7 +232,13 @@ test.describe('native contact links', () => {
   test('Get in touch links open the configured email address without JavaScript', async ({
     page,
   }) => {
-    for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+    for (const path of [
+      '/',
+      '/blog/',
+      '/content/',
+      '/lab/',
+      '/blog/hello-world/',
+    ]) {
       await page.goto(path);
       const links = page.getByRole('link', {
         name: /^get in touch$/i,
@@ -237,7 +268,9 @@ test.describe('native contact links', () => {
   }) => {
     await page.goto('/');
     for (const href of [site.linkedin, site.github]) {
-      const buttons = page.locator(`a.btn[href="${href}"]`);
+      const buttons = page.locator(
+        `.hero a.btn[href="${href}"], #contact a.btn[href="${href}"]`,
+      );
       await expect(buttons).toHaveCount(2);
       for (const button of await buttons.all()) {
         const icon = button.locator('svg');
@@ -276,7 +309,13 @@ test('topic filters hide posts and restore the featured post', async ({
 test('external web links open new tabs while internal and email links do not', async ({
   page,
 }) => {
-  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+  for (const path of [
+    '/',
+    '/blog/',
+    '/content/',
+    '/lab/',
+    '/blog/hello-world/',
+  ]) {
     await page.goto(path);
     const links = await page.locator('a[href]').evaluateAll((anchors) =>
       anchors.map((anchor) => {
@@ -394,7 +433,13 @@ test('long contact addresses wrap without overflowing narrow screens', async ({
 test('pages use the production domain and fit narrow screens', async ({
   page,
 }) => {
-  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+  for (const path of [
+    '/',
+    '/blog/',
+    '/content/',
+    '/lab/',
+    '/blog/hello-world/',
+  ]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

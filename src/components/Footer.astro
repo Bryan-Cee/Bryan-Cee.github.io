@@ -1,5 +1,10 @@
 ---
 import { site } from '../data/site';
+import SocialIcon from './SocialIcon.astro';
+interface Props {
+  channels?: boolean;
+}
+const { channels = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -8,12 +13,46 @@ const year = new Date().getFullYear();
     © {year} {site.name} · {site.location}
   </span>
   <div>
-    <a href="/blog/">Blog</a>
+    {channels ? (
+      <a href={site.youtube} target="_blank" rel="noopener noreferrer">
+        <SocialIcon
+          name="youtube"
+          defineSymbol
+          namespace="footer-social-icon"
+        />
+        YouTube
+      </a>
+    ) : (
+      <>
+        <a href="/blog/">Blog</a>
+        <a href="/content/">Videos &amp; posts</a>
+        <a href="/lab/">The Lab</a>
+      </>
+    )}
     <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+      <SocialIcon name="linkedin" defineSymbol namespace="footer-social-icon" />
       LinkedIn
     </a>
+    {channels && (
+      <a href={site.x} target="_blank" rel="noopener noreferrer">
+        <SocialIcon name="x" defineSymbol namespace="footer-social-icon" />X
+      </a>
+    )}
     <a href={site.github} target="_blank" rel="noopener noreferrer">
+      <SocialIcon name="github" defineSymbol namespace="footer-social-icon" />
       GitHub
     </a>
   </div>
+
+  <style>
+    .footer > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .footer a {
+      display: inline-flex;
+      align-items: center;
+    }
+  </style>
 </div>

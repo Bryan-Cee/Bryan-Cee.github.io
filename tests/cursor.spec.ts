@@ -293,6 +293,7 @@ test.describe('touch cursor fallback', () => {
     await expect(page.locator('.sc-ring')).toBeHidden();
     const menu = page.getByRole('button', { name: 'Open menu' });
     if (await menu.isVisible()) await menu.tap();
+    await page.getByRole('button', { name: 'Blog, videos & lab' }).tap();
     await page
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Blog', exact: true })

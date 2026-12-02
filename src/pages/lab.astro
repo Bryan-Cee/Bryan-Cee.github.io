@@ -1,0 +1,422 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { site } from '../data/site';
+import { labExperiments, labFilters } from '../data/lab';
+---
+
+<BaseLayout
+  title="The Lab · Bryce Cee"
+  description="Experiments in design and code: small web designs and simple apps, with live demos, open code and notes on what I learn."
+>
+  <header class="site-header">
+    <Nav current="lab" />
+  </header>
+  <main>
+    <section class="container lab-hero">
+      <div class="lab-hero__text">
+        <div class="lab-eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="eyebrow">The Lab</span>
+        </div>
+        <h1>
+          Experiments in design and code<span class="amber-dot">.</span>
+        </h1>
+        <p class="lead">
+          Small web designs and simple apps I build to try ideas, learn new
+          tools and sharpen my craft. Rough edges included, and the code is
+          open.
+        </p>
+        <div class="btn-row lab-hero__actions">
+          <a class="btn btn--paper" href="#experiments">
+            Browse experiments
+          </a>
+          <a
+            class="btn btn--outline"
+            href={site.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <SocialIcon name="github" defineSymbol />
+            Code on GitHub
+          </a>
+        </div>
+      </div>
+      <aside class="lab-promise" aria-labelledby="promise">
+        <h2 id="promise">Every experiment ships with</h2>
+        <ol role="list">
+          <li>
+            <span aria-hidden="true">01</span>A live demo you can click through
+          </li>
+          <li>
+            <span aria-hidden="true">02</span>The code, open on GitHub
+          </li>
+          <li>
+            <span aria-hidden="true">03</span>A short note on what I learned
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <div class="container lab-main">
+      <section id="experiments" aria-labelledby="experiments-title">
+        <div class="lab-section-head">
+          <h2 id="experiments-title">All experiments</h2>
+          <div
+            class="lab-filters"
+            role="group"
+            aria-label="Filter experiments"
+            hidden
+          >
+            {labFilters.map((filter) => (
+              <button
+                type="button"
+                class="lab-filter"
+                data-filter={filter}
+                aria-pressed={filter === 'All'}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p class="sr-only lab-results" role="status"></p>
+        <div class="lab-grid">
+          {labExperiments.map((experiment) => (
+            <article class="experiment" data-type={experiment.type}>
+              <div class="experiment__preview" aria-hidden="true">
+                <span class="experiment__browser">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
+                <span>Preview coming soon</span>
+              </div>
+              <div class="experiment__body">
+                <div class="experiment__meta">
+                  <span class="experiment__type">{experiment.type}</span>
+                  <span class="experiment__status">
+                    <span></span>Coming soon
+                  </span>
+                </div>
+                <h3>{experiment.title}</h3>
+                <p>{experiment.description}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="body lab-empty" hidden>
+          No experiments in this category yet.
+        </p>
+      </section>
+
+      <section class="lab-follow">
+        <div>
+          <h2>Watch them get built</h2>
+          <p>
+            I share each experiment as I make it: quick progress notes on X and
+            a Short on YouTube.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a
+            class="btn lab-follow__x"
+            href={site.x}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <SocialIcon name="x" defineSymbol />
+            Follow on X
+          </a>
+          <a
+            class="btn lab-follow__youtube"
+            href={site.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <SocialIcon name="youtube" defineSymbol />
+            YouTube
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="dark">
+    <Footer channels />
+  </footer>
+</BaseLayout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('.lab-filters');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.lab-filter');
+  const experiments = document.querySelectorAll<HTMLElement>('.experiment');
+  const results = document.querySelector<HTMLElement>('.lab-results');
+  const empty = document.querySelector<HTMLElement>('.lab-empty');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((item) =>
+        item.setAttribute('aria-pressed', String(item === button)),
+      );
+      let shown = 0;
+      experiments.forEach((experiment) => {
+        const match =
+          button.dataset.filter === 'All' ||
+          button.dataset.filter === experiment.dataset.type;
+        experiment.hidden = !match;
+        if (match) shown++;
+      });
+      if (results)
+        results.textContent = `${shown} ${shown === 1 ? 'experiment' : 'experiments'} shown.`;
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
+  if (filters) filters.hidden = false;
+</script>
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+  .lab-hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: center;
+    padding-block: 64px 72px;
+  }
+  .lab-hero__text {
+    flex: 999 1 560px;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .lab-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lab-hero h1 {
+    font-size: clamp(40px, 5.4vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+  .lab-hero__actions {
+    padding-block-start: 8px;
+  }
+  .lab-promise {
+    flex: 1 1 300px;
+    min-inline-size: 0;
+    padding: 24px;
+    border: 1px solid var(--surface-border);
+    border-radius: 20px;
+    background: var(--surface);
+  }
+  .lab-promise h2 {
+    margin-block-end: 16px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .lab-promise ol {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lab-promise li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .lab-promise li span {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .lab-main {
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+    padding-block-end: 96px;
+  }
+  #experiments {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .lab-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .lab-section-head h2 {
+    font-size: 32px;
+    letter-spacing: -0.03em;
+  }
+  .lab-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lab-filter {
+    padding: 12px 18px;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lab-filter[aria-pressed='true'] {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+  }
+  .experiment {
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--surface-border);
+    border-radius: 20px;
+    background: var(--surface);
+  }
+  .experiment__preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-start-start-radius: 19px;
+    border-start-end-radius: 19px;
+    background: var(--ink-2);
+    color: var(--on-dark-3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .experiment__browser {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline: 14px;
+    display: flex;
+    gap: 6px;
+  }
+  .experiment__browser i {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: #3a404b;
+  }
+  .experiment__browser i:last-child {
+    background: var(--amber);
+  }
+  .experiment__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+  }
+  .experiment__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .experiment__type {
+    padding: 4px 10px;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+  }
+  .experiment__status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+  .experiment__status span {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .experiment h3 {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  .experiment p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .lab-follow {
+    --focus: var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: 24px;
+    background: var(--amber);
+    color: var(--ink);
+  }
+  .lab-follow > div:first-child {
+    flex: 999 1 420px;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lab-follow h2 {
+    font-size: 30px;
+    letter-spacing: -0.02em;
+  }
+  .lab-follow p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .lab-follow__x {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .lab-follow__youtube {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .lab-follow__x:hover {
+    color: var(--paper);
+    filter: brightness(1.3);
+  }
+  .lab-follow__youtube:hover {
+    color: var(--ink);
+  }
+  @media (forced-colors: active) {
+    .lab-filter[aria-pressed='true'] {
+      outline: 2px solid Highlight;
+    }
+  }
+</style>

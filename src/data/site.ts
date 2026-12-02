@@ -6,6 +6,8 @@ export const site = {
   email: 'cheruiyotbryan@gmail.com',
   linkedin: 'https://www.linkedin.com/in/bryan-cee',
   github: 'https://github.com/Bryan-Cee',
+  youtube: 'https://www.youtube.com/@bryce_cee',
+  x: 'https://x.com/cee_bryce',
   location: 'Nairobi, Kenya',
   portrait: '/images/portrait.jpg' as string | null,
 };
@@ -87,7 +89,7 @@ export const designWork = [
     meta: 'GAME · WEB APP · UI REDESIGN',
     title: 'RareDraw',
     text: 'A cards game web app. Redesigned the gameplay, shop, checkout and admin screens.',
-    link: { href: 'https://app.raredraw.com', label: 'app.raredraw.com →' },
+    link: { href: 'https://app.raredraw.com', label: 'app.raredraw.com' },
   },
   {
     meta: 'ACELR8 · RECRUITMENT · 2020',

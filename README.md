@@ -76,6 +76,34 @@ All portfolio facts (stats, Microsoft results, design work, experience, services
 External web anchors use `target="_blank"` and `rel="noopener noreferrer"`.
 Internal page, section and email links keep their existing behavior.
 
+## Content hub
+
+The Videos & posts navigation link opens `/content/`. Channel links live in
+`src/data/site.ts`, and the three series are defined in `src/data/content.ts`.
+The trailer and video cards are marked coming soon until videos are ready;
+they do not simulate playback. Recent posts automatically show the three newest
+published blog posts, excluding drafts in production.
+
+The portfolio groups Blog, Videos & posts, and The Lab in one navigation
+disclosure. It opens a native popover on desktop and expands inline inside the
+mobile menu. Without JavaScript or native popover support, the links remain
+available as an ordinary list.
+
+The Blog index and posts use the same secondary navigation as Content and
+The Lab: Portfolio, Blog, Videos & posts, and The Lab.
+
+## The Lab
+
+`/lab/` collects design experiments and small app builds, with All, Web design
+and App filters. Coming-soon cards are defined in `src/data/lab.ts`; they do
+not advertise working demos or repositories before those are ready. Without
+JavaScript, all cards remain readable and inactive filters are hidden.
+
+The portfolio's Follow along section links to the content hub, social channels
+and The Lab. Shared GitHub, YouTube, X and LinkedIn logos render as inline SVGs
+without client-side scripts or third-party icon requests, including in footers.
+The RareDraw project link uses a decorative external-site icon.
+
 ## Project structure
 
 ```
@@ -89,6 +117,8 @@ src/
   lib/posts.ts         Post helpers: sorting, dates, reading time
   pages/
     index.astro        Portfolio
+    content.astro      Content hub with channels, series and recent posts
+    lab.astro          Filterable design experiments and small app builds
     blog/index.astro   Blog list with topic filters
     blog/[...slug].astro  Single post page
 public/                Favicon and images, served as-is

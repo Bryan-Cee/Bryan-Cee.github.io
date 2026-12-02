@@ -1,0 +1,272 @@
+---
+import { site } from '../data/site';
+import SocialIcon from './SocialIcon.astro';
+import VideoPlaceholder from './VideoPlaceholder.astro';
+import ExploreIcon from './ExploreIcon.astro';
+
+const channels = [
+  {
+    name: 'LinkedIn',
+    icon: 'linkedin' as const,
+    format: 'Posts',
+    cadence: '3 a week',
+    description:
+      'Lessons from shipping developer tools at scale, short case studies and notes on growing as an engineer.',
+    href: site.linkedin,
+    action: 'Follow on LinkedIn',
+  },
+  {
+    name: 'X',
+    icon: 'x' as const,
+    format: 'Notes',
+    cadence: 'Most weekdays',
+    description:
+      'Quick tips, snippets and work in progress while I build, plus the occasional design teardown.',
+    href: site.x,
+    action: 'Follow on X',
+  },
+];
+---
+
+<section id="follow" class="container follow">
+  <div class="follow__heading">
+    <div class="follow__intro">
+      <div class="follow__eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="eyebrow">Learning in public</span>
+      </div>
+      <h2 class="h2">Follow along</h2>
+      <p class="body">
+        I share what I learn about developer tools, frontend craft and AI
+        engineering. Pick the format that suits you.
+      </p>
+    </div>
+    <a class="follow__more" href="/content/">
+      See all videos &amp; posts <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="follow__grid">
+    <article class="follow-channel follow-channel--video">
+      <VideoPlaceholder />
+      <div class="follow-channel__meta">
+        <span>Videos</span>
+        <span>
+          <span class="dot" aria-hidden="true"></span>Coming soon
+        </span>
+      </div>
+      <h3>YouTube</h3>
+      <p>
+        Screen-share walkthroughs and deep dives: faster builds, interface
+        rebuilds and AI tooling, explained step by step.
+      </p>
+      <a
+        class="btn btn--amber"
+        href={site.youtube}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <SocialIcon
+          name="youtube"
+          defineSymbol
+          namespace="follow-social-icon"
+        />
+        Subscribe on YouTube
+      </a>
+    </article>
+    {channels.map((channel) => (
+      <article class="follow-channel">
+        <div class="follow-channel__meta">
+          <span>{channel.format}</span>
+          <span>
+            <span class="dot" aria-hidden="true"></span>
+            {channel.cadence}
+          </span>
+        </div>
+        <h3>{channel.name}</h3>
+        <p>{channel.description}</p>
+        <a
+          class="btn btn--outline"
+          href={channel.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <SocialIcon
+            name={channel.icon}
+            defineSymbol
+            namespace="follow-social-icon"
+          />
+          {channel.action}
+        </a>
+      </article>
+    ))}
+  </div>
+
+  <a
+    class="lab-callout"
+    href="/lab/"
+    aria-labelledby="lab-callout-link"
+    aria-describedby="lab-callout-title"
+  >
+    <div class="lab-callout__intro">
+      <span class="lab-callout__icon">
+        <ExploreIcon name="lab" size={24} />
+      </span>
+      <div>
+        <span class="eyebrow">The Lab</span>
+        <h3 id="lab-callout-title">
+          Web design experiments and small app builds
+        </h3>
+      </div>
+    </div>
+    <span class="btn btn--paper" id="lab-callout-link">
+      Visit the lab <span aria-hidden="true">→</span>
+    </span>
+  </a>
+</section>
+
+<style>
+  .follow {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-block-end: 96px;
+  }
+  .follow__heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .follow__intro {
+    flex: 999 1 520px;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .follow__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .follow .eyebrow {
+    font-size: 12px;
+  }
+  .follow__intro p {
+    font-size: 17px;
+  }
+  .follow__more {
+    flex: none;
+    padding-block: 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .follow__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+  }
+  .follow-channel {
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px;
+    border: 1px solid var(--surface-border);
+    border-radius: 20px;
+    background: var(--surface);
+  }
+  .follow-channel--video {
+    --focus: var(--amber);
+    --text: var(--paper);
+    --muted: var(--on-dark-3);
+    --text-2: var(--on-dark-2);
+    border-color: var(--inv-border);
+    background: var(--inv-bg);
+    color: var(--paper);
+  }
+  .follow-channel__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .follow-channel__meta > span:first-child {
+    text-transform: uppercase;
+  }
+  .follow-channel__meta > span:last-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .follow-channel__meta .dot {
+    inline-size: 7px;
+    block-size: 7px;
+  }
+  .follow-channel h3 {
+    font-size: 26px;
+  }
+  .follow-channel p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .follow-channel .btn {
+    align-self: flex-start;
+    margin-block-start: auto;
+    padding: 12px 20px;
+    font-size: 15px;
+  }
+  .lab-callout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px;
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .lab-callout:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+  .lab-callout__intro {
+    flex: 999 1 420px;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .lab-callout__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 14px;
+    background: var(--ink-2);
+  }
+  .lab-callout__intro > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lab-callout h3 {
+    font-size: 22px;
+  }
+  .lab-callout .btn {
+    gap: 6px;
+    padding: 12px 20px;
+    font-size: 15px;
+  }
+</style>

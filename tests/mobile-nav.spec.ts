@@ -72,7 +72,7 @@ test('keyboard focus stays in the modal and Escape restores the header', async (
   await expect(trigger).toBeFocused();
 });
 
-test('section and blog links dismiss the menu and keep their destinations', async ({
+test('Portfolio and section links dismiss the menu and keep their destinations', async ({
   page,
 }) => {
   await page.goto('/blog/');
@@ -81,6 +81,10 @@ test('section and blog links dismiss the menu and keep their destinations', asyn
   await expect(
     dialog.getByRole('link', { name: 'Blog', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
+  await dialog.getByRole('link', { name: 'Portfolio', exact: true }).click();
+  await expect(page).toHaveURL('/');
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await dialog.getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page).toHaveURL(/\/#work$/);
   await expect(page.locator('#work')).toBeInViewport();
@@ -122,7 +126,13 @@ test('the menu theme button toggles immediately and stays in sync with the heade
 test('social and contact icons render on every published mobile menu', async ({
   page,
 }) => {
-  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
+  for (const path of [
+    '/',
+    '/blog/',
+    '/content/',
+    '/lab/',
+    '/blog/hello-world/',
+  ]) {
     await page.goto(path);
     await page.getByRole('button', { name: 'Open menu' }).click();
     const dialog = page.getByRole('dialog', { name: 'Navigation menu' });
@@ -163,8 +173,8 @@ test('resizing to desktop restores inline links and short screens can scroll the
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
   await expect(
-    page.getByRole('navigation', { name: 'Main' }).getByRole('link', {
-      name: 'Blog',
+    page.getByRole('navigation', { name: 'Main' }).getByRole('button', {
+      name: 'Blog, videos & lab',
       exact: true,
     }),
   ).toBeVisible();

@@ -1,0 +1,227 @@
+---
+import ExploreIcon from './ExploreIcon.astro';
+
+interface Props {
+  current: 'home' | 'blog';
+}
+const { current } = Astro.props;
+const destinations = [
+  {
+    name: 'blog' as const,
+    title: 'Blog',
+    description:
+      'Long-form write-ups on developer tools, design and AI, with code and diagrams',
+    href: '/blog/',
+  },
+  {
+    name: 'content' as const,
+    title: 'Videos & posts',
+    description:
+      'Tutorials and walkthroughs on YouTube, plus notes from LinkedIn and X',
+    href: '/content/',
+  },
+  {
+    name: 'lab' as const,
+    title: 'The Lab',
+    description:
+      'Web design experiments and small app builds, with live demos and code',
+    href: '/lab/',
+  },
+];
+---
+
+<li class="nav-explore">
+  <button
+    type="button"
+    class="nav__link nav-explore__trigger"
+    aria-expanded="false"
+    aria-controls="explore-menu"
+    data-current={current === 'blog' ? '' : undefined}
+    hidden
+  >
+    <span class="nav__number" aria-hidden="true">
+      05
+    </span>
+    <span class="nav__label">Blog, videos &amp; lab</span>
+    <svg
+      class="nav-explore__chevron"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </button>
+  <ul id="explore-menu" class="explore-menu">
+    {destinations.map((destination) => (
+      <li>
+        <a
+          class="explore-menu__link"
+          href={destination.href}
+          aria-current={current === destination.name ? 'page' : undefined}
+          aria-labelledby={`explore-${destination.name}-title`}
+          aria-describedby={`explore-${destination.name}-description`}
+        >
+          <span class="explore-menu__icon">
+            <ExploreIcon name={destination.name} />
+          </span>
+          <span class="explore-menu__text">
+            <span
+              class="explore-menu__title"
+              id={`explore-${destination.name}-title`}
+            >
+              {destination.title}
+            </span>
+            <span
+              class="explore-menu__description"
+              id={`explore-${destination.name}-description`}
+            >
+              {destination.description}
+            </span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</li>
+
+<style>
+  .nav-explore__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-explore__trigger[hidden],
+  .explore-menu[hidden] {
+    display: none !important;
+  }
+  .nav-explore__trigger[data-current] {
+    box-shadow: inset 0 -2px 0 currentColor;
+  }
+  .nav-explore__chevron {
+    flex: none;
+  }
+  .nav-explore__trigger[aria-expanded='true'] .nav-explore__chevron {
+    rotate: 180deg;
+  }
+  .explore-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .explore-menu__link {
+    display: inline-flex;
+    padding: 12px;
+    color: var(--nav-link);
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .explore-menu__icon,
+  .explore-menu__description {
+    display: none;
+  }
+  .nav-explore[data-enhanced] .explore-menu {
+    flex-direction: column;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .nav-explore[data-enhanced] .explore-menu__link {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    color: var(--text);
+  }
+  .explore-menu__link:hover {
+    background: var(--pill);
+    color: var(--text);
+  }
+  .explore-menu__link[aria-current='page'] .explore-menu__title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .nav-explore[data-enhanced] .explore-menu__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 12px;
+    background: var(--ink-2);
+  }
+  .nav-explore[data-enhanced] .explore-menu__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+  .nav-explore[data-enhanced] .explore-menu__title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .nav-explore[data-enhanced] .explore-menu__description {
+    display: block;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .explore-menu[popover] {
+    position: fixed;
+    inset: auto;
+    inline-size: 340px;
+    max-inline-size: calc(100dvw - 32px);
+    max-block-size: calc(100dvh - 32px);
+    block-size: auto;
+    margin: 8px 0 0;
+    overflow-y: auto;
+    box-shadow: 0 12px 32px rgb(14 17 22 / 14%);
+  }
+  .explore-menu[popover]:not(:popover-open) {
+    display: none;
+  }
+  @supports (position-area: block-end) {
+    .explore-menu[popover] {
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline, flip-block;
+    }
+  }
+  @supports not (position-area: block-end) {
+    .explore-menu[popover] {
+      margin: 0;
+    }
+  }
+  :global(.mobile-menu) .nav-explore__trigger {
+    inline-size: 100%;
+    text-align: start;
+    white-space: normal;
+  }
+  :global(.mobile-menu) .explore-menu {
+    margin-block: 0 16px;
+  }
+  :global(.mobile-menu) .explore-menu > li {
+    border: 0;
+  }
+  :global(.mobile-menu) .explore-menu__link {
+    padding: 12px;
+    gap: 12px;
+  }
+</style>
