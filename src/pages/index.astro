@@ -22,6 +22,19 @@ import {
 } from '../data/site';
 
 const latest = (await getPosts()).slice(0, 3);
+const cvRequestSubject = `CV request - ${site.brand}`;
+const cvRequestBody = [
+  `Hi ${site.brand},`,
+  '',
+  "I'd like to request a copy of your CV.",
+  '',
+  'Role or opportunity: [brief description]',
+  'Company or organisation: [name]',
+  '',
+  'Thank you,',
+  '[Your name]',
+].join('\r\n');
+const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvRequestSubject)}&body=${encodeURIComponent(cvRequestBody)}`;
 ---
 
 <BaseLayout>
@@ -46,6 +59,10 @@ const latest = (await getPosts()).slice(0, 3);
         <div class="btn-row">
           <a class="btn btn--paper" href="#work">
             See selected work
+          </a>
+          <a class="btn btn--outline" href={cvRequestHref}>
+            <SocialIcon name="email" />
+            Request CV
           </a>
           <a
             class="btn btn--outline"

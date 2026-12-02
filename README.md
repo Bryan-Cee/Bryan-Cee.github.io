@@ -76,6 +76,10 @@ All portfolio facts (stats, Microsoft results, design work, experience, services
 External web anchors use `target="_blank"` and `rel="noopener noreferrer"`.
 Internal page, section and email links keep their existing behavior.
 
+The portfolio hero's Request CV button opens an email draft to `site.email`
+with a prefilled CV request subject and placeholders for the opportunity,
+company and sender's name. It works without JavaScript.
+
 ## Content hub
 
 The Videos & posts navigation link opens `/content/`. Channel links live in

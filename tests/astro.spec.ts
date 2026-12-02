@@ -263,6 +263,30 @@ test.describe('native contact links', () => {
     }
   });
 
+  test('the portfolio CV button prepares a native email request without JavaScript', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const link = page
+      .locator('.hero')
+      .getByRole('link', { name: 'Request CV', exact: true });
+    await expect(link).toBeVisible();
+    const draft = new URL((await link.getAttribute('href'))!);
+    expect(draft.protocol).toBe('mailto:');
+    expect(draft.pathname).toBe(site.email);
+    expect(draft.searchParams.get('subject')).toBe(
+      `CV request - ${site.brand}`,
+    );
+    const body = draft.searchParams.get('body');
+    expect(body).toContain('request a copy of your CV');
+    expect(body).toContain('Role or opportunity: [brief description]');
+    expect(body).toContain('Company or organisation: [name]');
+    expect(body).toContain('[Your name]');
+    expect(body).toContain('\r\n\r\n');
+    expect(await link.getAttribute('target')).toBeNull();
+    await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   test('social buttons render decorative logos in the hero and contact section', async ({
     page,
   }) => {
