@@ -22,4 +22,4 @@ Writing is how I make sense of what I've learned. If a post saves you an afterno
 
 > The best tools are the ones you forget you're using.
 
-If something here is useful, or wrong, [get in touch](mailto:cheruiyotbryan@gmail.com). I'd love to hear from you.
+If something here is useful, or wrong, [get in touch](mailto:hi@iamcee.com). I'd love to hear from you.
