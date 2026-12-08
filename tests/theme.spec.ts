@@ -10,6 +10,38 @@ test.beforeEach(async ({ context }) => {
   await context.route('https://fonts.gstatic.com/**', (route) => route.abort());
 });
 
+test('text selection stays orange and readable in both themes', async ({
+  page,
+}) => {
+  for (const path of ['/', '/blog/hello-world/']) {
+    await page.goto(path);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((theme) => {
+        document
+          .querySelector('meta[name="color-scheme"]')!
+          .setAttribute('content', theme);
+      }, theme);
+      const selections = await page
+        .locator('h1, h1 span, main p, .prose strong, .prose a, .footer a')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const style = getComputedStyle(element, '::selection');
+            return {
+              color: style.color,
+              background: style.backgroundColor,
+            };
+          }),
+        );
+      for (const selection of selections) {
+        expect(selection).toEqual({
+          color: 'rgb(14, 17, 22)',
+          background: 'rgb(233, 162, 59)',
+        });
+      }
+    }
+  }
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`one click switches away from the ${scheme} system theme and another restores it`, async ({
     page,

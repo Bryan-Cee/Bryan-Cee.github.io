@@ -86,6 +86,19 @@ test.describe('playground controls', () => {
         playground: getComputedStyle(document.querySelector('.pgp')!).color,
       }));
       expect(colors.playground).toBe(colors.page);
+      const selection = await page
+        .getByRole('textbox', { name: 'SQL to run' })
+        .evaluate((element) => {
+          const style = getComputedStyle(element, '::selection');
+          return {
+            color: style.color,
+            background: style.backgroundColor,
+          };
+        });
+      expect(selection).toEqual({
+        color: 'rgb(14, 17, 22)',
+        background: 'rgb(233, 162, 59)',
+      });
     }
     expect(
       await page.evaluate(

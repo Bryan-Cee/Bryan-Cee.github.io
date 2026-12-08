@@ -108,6 +108,10 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
+::selection {
+  color: var(--ink);
+  background-color: var(--amber);
+}
 img {
   max-width: 100%;
   display: block;
