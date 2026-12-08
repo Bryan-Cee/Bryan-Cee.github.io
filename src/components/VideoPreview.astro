@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { Video } from '../data/content';
+import SocialIcon from './SocialIcon.astro';
 
 interface Props {
   video: Video;
@@ -45,6 +46,7 @@ const { video } = Astro.props;
       target="_blank"
       rel="noopener noreferrer"
     >
+      <SocialIcon name="youtube" />
       Watch on YouTube
       <span class="sr-only">: {video.title} (opens in a new tab)</span>
     </a>
@@ -152,6 +154,8 @@ const { video } = Astro.props;
     line-height: 1.5;
   }
   .video-preview__links a {
+    display: inline-flex;
+    align-items: center;
     color: var(--text);
     text-decoration-color: var(--amber);
     text-underline-offset: 3px;

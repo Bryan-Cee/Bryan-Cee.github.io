@@ -2,6 +2,13 @@
 import { videos } from '../data/content';
 import { site } from '../data/site';
 import VideoPreview from './VideoPreview.astro';
+import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+  defineYoutubeSymbol?: boolean;
+}
+
+const { defineYoutubeSymbol = false } = Astro.props;
 ---
 
 <section class="video-list" aria-labelledby="videos">
@@ -12,6 +19,7 @@ import VideoPreview from './VideoPreview.astro';
       target="_blank"
       rel="noopener noreferrer"
     >
+      <SocialIcon name="youtube" defineSymbol={defineYoutubeSymbol} />
       All videos <span aria-hidden="true">→</span>
     </a>
   </div>
