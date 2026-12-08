@@ -2,10 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import VideoPlaceholder from '../components/VideoPlaceholder.astro';
+import VideoPreview from '../components/VideoPreview.astro';
+import VideoList from '../components/VideoList.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import { site } from '../data/site';
-import { contentSeries } from '../data/content';
+import { contentSeries, featuredVideo } from '../data/content';
 import { getPosts } from '../lib/posts';
 
 const posts = (await getPosts()).slice(0, 3);
@@ -64,13 +65,15 @@ const posts = (await getPosts()).slice(0, 3);
 
     <div class="container content-main">
       <section class="content-start" aria-labelledby="start">
-        <VideoPlaceholder trailer />
+        <div class="content-start__video">
+          <VideoPreview video={featuredVideo} />
+        </div>
         <div class="content-start__text">
           <div class="content-start__eyebrow">Start here</div>
-          <h2 id="start">First video coming soon</h2>
+          <h2 id="start">{featuredVideo.title}</h2>
           <p>
-            A short intro to who I am, what I build and what this channel
-            covers. Subscribe on YouTube to catch it when it goes live.
+            Watch the Postgres Indexes episode, then explore the other videos
+            below.
           </p>
           <a
             class="btn content-start__link"
@@ -105,30 +108,7 @@ const posts = (await getPosts()).slice(0, 3);
         </div>
       </section>
 
-      <section class="content-section" aria-labelledby="videos">
-        <div class="content-section__heading">
-          <h2 id="videos">Latest videos</h2>
-          <a
-            class="content-text-link"
-            href={`${site.youtube}/videos`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <SocialIcon name="youtube" />
-            All videos <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <div class="video-grid">
-          {contentSeries.map((series) => (
-            <article class="video-card">
-              <VideoPlaceholder />
-              <div class="content-meta">{series.topic}</div>
-              <h3>{series.title}</h3>
-              <p class="sr-only">First episode coming soon.</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <VideoList />
 
       <section class="content-section" aria-labelledby="posts">
         <h2 id="posts">Recent posts</h2>
@@ -203,6 +183,9 @@ const posts = (await getPosts()).slice(0, 3);
   }
   .content-start {
     --focus: var(--amber);
+    --text: var(--paper);
+    --text-2: var(--on-dark-2);
+    --muted: var(--on-dark-3);
     display: flex;
     flex-wrap: wrap;
     gap: 32px;
@@ -212,6 +195,10 @@ const posts = (await getPosts()).slice(0, 3);
     border-radius: 24px;
     background: var(--inv-bg);
     color: var(--paper);
+  }
+  .content-start__video {
+    flex: 999 1 520px;
+    min-inline-size: 0;
   }
   .content-start__text {
     flex: 1 1 320px;
@@ -268,8 +255,7 @@ const posts = (await getPosts()).slice(0, 3);
     font-size: 17px;
     line-height: 1.6;
   }
-  .series-grid,
-  .video-grid {
+  .series-grid {
     display: grid;
     gap: 20px;
   }
@@ -300,32 +286,12 @@ const posts = (await getPosts()).slice(0, 3);
     font-size: 15px;
     line-height: 1.6;
   }
-  .content-section__heading {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: baseline;
-    justify-content: space-between;
-  }
   .content-text-link {
     display: inline-flex;
     align-items: center;
     padding-block: 10px;
     font-size: 15px;
     font-weight: 600;
-  }
-  .video-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  }
-  .video-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-inline-size: 0;
-  }
-  .video-card h3 {
-    font-size: 20px;
-    line-height: 1.3;
   }
   .recent-posts {
     margin: 0;

@@ -7,6 +7,7 @@ import LogoMark from '../components/LogoMark.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import PostCard from '../components/PostCard.astro';
 import FollowAlong from '../components/FollowAlong.astro';
+import VideoList from '../components/VideoList.astro';
 import {
   site,
   stats,
@@ -265,6 +266,10 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
         ))}
       </div>
     </section>
+
+    <div class="container section">
+      <VideoList />
+    </div>
 
     {latest.length > 0 && (
       <section class="container section">

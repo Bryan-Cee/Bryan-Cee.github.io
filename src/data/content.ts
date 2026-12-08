@@ -1,3 +1,24 @@
+import postgresIndexesThumbnail from '../assets/videos/postgres-indexes.jpg';
+import copilotMemoryThumbnail from '../assets/videos/copilot-agentic-memory.jpg';
+
+export const videos = [
+  {
+    id: 'kCHyPdytqH4',
+    title: 'Postgres Indexes Explained',
+    topic: 'Developer tools',
+    thumbnail: postgresIndexesThumbnail,
+  },
+  {
+    id: 'XuoFQx17F2c',
+    title: 'Building an Agentic Memory System for GitHub Copilot: How it Works',
+    topic: 'AI engineering',
+    thumbnail: copilotMemoryThumbnail,
+  },
+];
+
+export type Video = (typeof videos)[number];
+export const featuredVideo = videos[0];
+
 export const contentSeries = [
   {
     topic: 'Developer tools',

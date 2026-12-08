@@ -1,0 +1,73 @@
+---
+import { videos } from '../data/content';
+import { site } from '../data/site';
+import VideoPreview from './VideoPreview.astro';
+---
+
+<section class="video-list" aria-labelledby="videos">
+  <div class="video-list__heading">
+    <h2 id="videos">Latest videos</h2>
+    <a
+      href={`${site.youtube}/videos`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      All videos <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="video-grid">
+    {videos.map((video) => (
+      <article class="video-card">
+        <VideoPreview video={video} />
+        <div class="video-card__topic">{video.topic}</div>
+        <h3>{video.title}</h3>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .video-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-inline-size: 0;
+  }
+  .video-list__heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .video-list__heading h2 {
+    font-size: 36px;
+    letter-spacing: -0.03em;
+  }
+  .video-list__heading a {
+    padding-block: 10px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+  }
+  .video-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+  .video-card__topic {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .video-card h3 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+</style>
