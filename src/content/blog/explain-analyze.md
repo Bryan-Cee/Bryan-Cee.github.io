@@ -20,6 +20,8 @@ The standard dataset has two tables: `orders` (500,000 rows) and `customers` (50
 
 Postgres downloads from jsDelivr only after you press **Start playground** or **Run**. SQL and sample data stay in the browser. The database uses memory, not a production connection, and disappears when you leave the page.
 
+<p id="article-link-note">Links in this article open in a new tab.</p>
+
 **No JavaScript?** The code examples still appear below. You can run them in a disposable local database using the sample download near the end.
 
 The plans below are example output from the supplied walkthrough, not a performance promise. Row counts, estimates, timings, and even plan choices can differ with the dataset, Postgres version, and machine.
@@ -133,7 +135,7 @@ A **Bitmap Index Scan** is an index lookup in two steps: the index finds where t
 
 **Rule of thumb:** `Seq Scan` on a big table + a huge `Rows Removed by Filter` = you're probably missing an index. (On a small table, or when you need most of the rows anyway, a `Seq Scan` can be the fastest option.)
 
-> On a live Postgres server, consider `CREATE INDEX CONCURRENTLY` to avoid blocking normal writes during the build. It takes more work, can wait for transactions, and cannot run inside a transaction block. Check your migration tooling and the [operational caveats](https://www.postgresql.org/docs/18/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY).
+> On a live Postgres server, consider `CREATE INDEX CONCURRENTLY` to avoid blocking normal writes during the build. It takes more work, can wait for transactions, and cannot run inside a transaction block. Check your migration tooling and the <a href="https://www.postgresql.org/docs/18/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY" target="_blank" rel="noopener noreferrer" aria-describedby="article-link-note">operational caveats</a>.
 
 ---
 
@@ -344,7 +346,7 @@ Plans can include real filter values like emails or names. Queries, schema detai
 
 ## Try it at full size
 
-To see real-server behaviour with **2 million orders**, download [the sample `seed.sql`](/examples/explain-analyze/seed.sql) into your current directory. It uses the same schema and data distribution at a larger size. Run it only against a disposable database: the seed drops and recreates its `orders` and `customers` tables.
+To see real-server behaviour with **2 million orders**, download <a href="/examples/explain-analyze/seed.sql" target="_blank" rel="noopener noreferrer" aria-describedby="article-link-note">the sample <code>seed.sql</code></a> into your current directory. It uses the same schema and data distribution at a larger size. Run it only against a disposable database: the seed drops and recreates its `orders` and `customers` tables.
 
 ```bash
 docker run --name pg-explain -e POSTGRES_PASSWORD=demo-only -d postgres:18
@@ -376,7 +378,7 @@ Slow queries feel less mysterious when you ask the database to show its work. A 
 
 ## Further reading
 
-- [PostgreSQL: using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html)
-- [PostgreSQL: EXPLAIN options and execution caveats](https://www.postgresql.org/docs/18/sql-explain.html)
-- [PostgreSQL: statistics used by the planner](https://www.postgresql.org/docs/18/planner-stats.html)
-- [PGlite: browser-based Postgres](https://pglite.dev/docs/)
+- <a href="https://www.postgresql.org/docs/18/using-explain.html" target="_blank" rel="noopener noreferrer" aria-describedby="article-link-note">PostgreSQL: using EXPLAIN</a>
+- <a href="https://www.postgresql.org/docs/18/sql-explain.html" target="_blank" rel="noopener noreferrer" aria-describedby="article-link-note">PostgreSQL: EXPLAIN options and execution caveats</a>
+- <a href="https://www.postgresql.org/docs/18/planner-stats.html" target="_blank" rel="noopener noreferrer" aria-describedby="article-link-note">PostgreSQL: statistics used by the planner</a>
+- <a href="https://pglite.dev/docs/" target="_blank" rel="noopener noreferrer" aria-describedby="article-link-note">PGlite: browser-based Postgres</a>
