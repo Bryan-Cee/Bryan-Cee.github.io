@@ -14,6 +14,7 @@ const blog = defineCollection({
     featured: z.boolean().default(false),
     // Drafts show up in `npm run dev` but are left out of the published site.
     draft: z.boolean().default(false),
+    playground: z.boolean().default(false),
     cover: z.string().optional(),
   }),
 });
