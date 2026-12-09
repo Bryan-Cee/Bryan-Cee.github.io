@@ -149,7 +149,7 @@ export const experience = [
       source: 'https://remotemore.com/images/full-logo.svg',
     },
     when: '2020',
-    title: 'RemoteMore / ACELR8 · Full-Stack Developer, freelance',
+    title: 'RemoteMore · Full-Stack Developer, freelance',
     text: 'Built Compass, a recruitment product, from client mockups to production, and cut page-load time by about 50%.',
   },
   {
