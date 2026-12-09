@@ -5,6 +5,9 @@
   "outputDirectory": "dist",
   "installCommand": "npm ci --include=dev",
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/content/", "destination": "/blog/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

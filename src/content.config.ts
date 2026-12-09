@@ -10,11 +10,20 @@ const blog = defineCollection({
     title: z.string(),
     excerpt: z.string(),
     date: z.coerce.date(),
-    topic: z.enum(['Developer tools', 'Design & frontend', 'AI engineering']),
+    topic: z.enum([
+      'Developer tools',
+      'Design & frontend',
+      'AI engineering',
+      'Life & learning',
+    ]),
     featured: z.boolean().default(false),
     // Drafts show up in `npm run dev` but are left out of the published site.
     draft: z.boolean().default(false),
     playground: z.boolean().default(false),
+    videoId: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{11}$/)
+      .optional(),
     cover: z.string().optional(),
   }),
 });

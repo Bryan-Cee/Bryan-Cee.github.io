@@ -10,13 +10,7 @@ test.beforeEach(async ({ page }) => {
 test('branding and personal names stay distinct on published pages', async ({
   page,
 }) => {
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     await page.goto(path);
     await expect(page).toHaveTitle(/Bryce Cee/);
     await expect(page.locator('.footer')).toContainText('Brian Cheruiyot');
@@ -69,13 +63,7 @@ test('published pages do not load the unused brand assets', async ({
       assetRequests.push(request.url());
     }
   });
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     await page.goto(path);
   }
   expect(assetRequests).toEqual([]);
@@ -87,13 +75,7 @@ test.describe('social sharing', () => {
   test('cards expose Bryce Cee branding and the logo without JavaScript', async ({
     page,
   }) => {
-    for (const path of [
-      '/',
-      '/blog/',
-      '/content/',
-      '/lab/',
-      '/blog/hello-world/',
-    ]) {
+    for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
       await page.goto(path);
       await expect(page).toHaveTitle(/Bryce Cee/);
       const title = await page.title();
@@ -180,13 +162,7 @@ test.describe('social sharing', () => {
 test('production pages load the previous Umami tracker without a hostname filter', async ({
   page,
 }) => {
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     const trackerRequest = page.waitForRequest(
       'https://cloud.umami.is/script.js',
     );
@@ -210,19 +186,20 @@ test('portfolio links navigate to sections and the new blog', async ({
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page
+    .locator('.hero')
+    .getByRole('link', { name: 'See selected work', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/#work$/);
+  await expect(page.locator('#work')).toBeInViewport();
   const nav = page.getByRole('navigation', { name: 'Main' });
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();
-  await nav.getByRole('link', { name: 'Work', exact: true }).click();
-  await expect(page).toHaveURL(/\/#work$/);
-  await expect(page.locator('#work')).toBeInViewport();
-  if (await menu.isVisible()) await menu.click();
-  await nav.getByRole('button', { name: 'Blog, videos & lab' }).click();
-  await nav.getByRole('link', { name: 'Blog', exact: true }).click();
+  await nav.getByRole('link', { name: 'Blog & videos', exact: true }).click();
   await expect(page).toHaveURL(/\/blog\/$/);
   if (await menu.isVisible()) await menu.click();
   await expect(
-    nav.getByRole('link', { name: 'Blog', exact: true }),
+    nav.getByRole('link', { name: 'Blog & videos', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
 });
 
@@ -232,13 +209,7 @@ test.describe('native contact links', () => {
   test('Get in touch links open the configured email address without JavaScript', async ({
     page,
   }) => {
-    for (const path of [
-      '/',
-      '/blog/',
-      '/content/',
-      '/lab/',
-      '/blog/hello-world/',
-    ]) {
+    for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
       await page.goto(path);
       const links = page.getByRole('link', {
         name: /^get in touch$/i,
@@ -267,9 +238,14 @@ test.describe('native contact links', () => {
     page,
   }) => {
     await page.goto('/');
-    const link = page
-      .locator('.hero')
-      .getByRole('link', { name: 'Request CV', exact: true });
+    const hero = page.locator('.hero');
+    const link = hero.getByRole('link', { name: 'Request CV', exact: true });
+    await expect(hero.getByRole('link').first()).toHaveAccessibleName(
+      'See selected work',
+    );
+    await expect(
+      hero.getByRole('link', { name: 'Get in touch', exact: true }),
+    ).toHaveCount(0);
     await expect(link).toBeVisible();
     const draft = new URL((await link.getAttribute('href'))!);
     expect(draft.protocol).toBe('mailto:');
@@ -311,35 +287,46 @@ test.describe('native contact links', () => {
   });
 });
 
-test('topic filters hide posts and restore the featured post', async ({
+test('topic filters include life writing and restore the featured post', async ({
   page,
 }) => {
   await page.goto('/blog/');
-  const featured = page.locator('.featured');
+  const featured = page.locator('[data-publication="article-hello-world"]');
   await expect(featured).toBeVisible();
+  const life = page.getByRole('button', {
+    name: 'Life & learning',
+    exact: true,
+  });
+  await life.click();
+  await expect(life).toHaveAttribute('aria-pressed', 'true');
+  await expect(featured).toBeVisible();
+  await expect(page.getByText('No entries match these filters.')).toBeHidden();
   await page
     .getByRole('button', { name: 'Developer tools', exact: true })
     .click();
   await expect(featured).toBeHidden();
-  await expect(page.getByText('No posts in this topic yet.')).toBeVisible();
-  await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(featured).toBeVisible();
-  await expect(page.getByText('No posts in this topic yet.')).toBeHidden();
   await expect(
-    page.getByRole('button', { name: 'All', exact: true }),
+    page.getByRole('article', {
+      name: 'Postgres Indexes Explained',
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Design & frontend', exact: true })
+    .click();
+  await expect(page.getByText('No entries match these filters.')).toBeVisible();
+  await page.getByRole('button', { name: 'All topics', exact: true }).click();
+  await expect(featured).toBeVisible();
+  await expect(page.getByText('No entries match these filters.')).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: 'All topics', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('external web links open new tabs while internal and email links do not', async ({
   page,
 }) => {
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     await page.goto(path);
     const links = await page.locator('a[href]').evaluateAll((anchors) =>
       anchors.map((anchor) => {
@@ -399,11 +386,17 @@ test('published Markdown renders and links back to the blog', async ({
   page,
 }) => {
   await page.goto('/blog/');
-  await page.locator('.featured').getByRole('link').click();
+  await page
+    .getByRole('heading', {
+      name: "Hello, world: why I'm starting this blog",
+      exact: true,
+    })
+    .getByRole('link')
+    .click();
   await expect(page).toHaveURL(/\/blog\/hello-world\/$/);
   await expect(page.locator('.prose h2')).toHaveCount(2);
   await expect(page.locator('.prose blockquote')).toBeVisible();
-  await page.getByRole('link', { name: 'All posts' }).click();
+  await page.locator('.back').click();
   await expect(page).toHaveURL(/\/blog\/$/);
 });
 
@@ -457,13 +450,7 @@ test('long contact addresses wrap without overflowing narrow screens', async ({
 test('pages use the production domain and fit narrow screens', async ({
   page,
 }) => {
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

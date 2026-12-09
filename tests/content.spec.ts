@@ -16,30 +16,28 @@ test.beforeEach(async ({ context }) => {
   await context.route('https://fonts.gstatic.com/**', (route) => route.abort());
 });
 
-test('Content opens from the portfolio and blog with an active navigation link', async ({
+test('one publishing destination opens from the portfolio and Lab', async ({
   page,
 }) => {
-  for (const path of ['/', '/blog/']) {
+  for (const path of ['/', '/lab/']) {
     await page.goto(path);
     const menu = page.getByRole('button', { name: 'Open menu' });
     if (await menu.isVisible()) await menu.click();
-    if (path === '/')
-      await page.getByRole('button', { name: 'Blog, videos & lab' }).click();
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Videos & posts', exact: true })
+      .getByRole('link', { name: 'Blog & videos', exact: true })
       .click();
-    await expect(page).toHaveURL(/\/content\/$/);
+    await expect(page).toHaveURL(/\/blog\/$/);
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: 'Learn developer tools and frontend craft with me.',
+        name: "Tech, life, and everything I'm learning.",
       }),
     ).toBeVisible();
     if (await menu.isVisible()) await menu.click();
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(
-      nav.getByRole('link', { name: 'Videos & posts', exact: true }),
+      nav.getByRole('link', { name: 'Blog & videos', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
     await nav.getByRole('link', { name: 'Portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -60,11 +58,9 @@ test('both pages show published videos without contacting YouTube', async ({
       thirdPartyRequests.push(request.url());
     }
   });
-  for (const path of ['/', '/content/']) {
+  for (const path of ['/', '/blog/']) {
     await page.goto(path);
-    const cards = page
-      .getByRole('region', { name: 'Latest videos' })
-      .getByRole('article');
+    const cards = page.locator('[data-publication]:has([data-video-id])');
     await expect(cards).toHaveCount(2);
     for (const [index, video] of videos.entries()) {
       const card = cards.nth(index);
@@ -89,21 +85,16 @@ test('both pages show published videos without contacting YouTube', async ({
     await expect(page.locator('.video-placeholder')).toHaveCount(0);
     expect(thirdPartyRequests).toEqual([]);
   }
-  const featured = page.getByRole('region', {
+  const featured = page.getByRole('article', {
     name: 'Postgres Indexes Explained',
     exact: true,
   });
   await expect(
     featured.getByRole('button', { name: 'Play Postgres Indexes Explained' }),
   ).toBeVisible();
-  await expect(page.locator('main')).not.toContainText('Coming soon');
   await expect(
     page.getByRole('link', { name: 'Subscribe on YouTube' }),
   ).toHaveAttribute('href', 'https://www.youtube.com/@bryce_cee');
-  await expect(page.getByRole('link', { name: 'All videos' })).toHaveAttribute(
-    'href',
-    'https://www.youtube.com/@bryce_cee/videos',
-  );
   await expect(page.getByRole('link', { name: 'Follow on X' })).toHaveAttribute(
     'href',
     'https://x.com/cee_bryce',
@@ -123,12 +114,10 @@ test('keyboard activation loads only the selected inline player and preserves it
       body: '<title>YouTube player</title><button>Video controls</button>',
     });
   });
-  for (const path of ['/', '/content/']) {
+  for (const path of ['/', '/blog/']) {
     await page.goto(path);
     embedRequests.length = 0;
-    const cards = page
-      .getByRole('region', { name: 'Latest videos' })
-      .getByRole('article');
+    const cards = page.locator('[data-publication]:has([data-video-id])');
     for (const [index, video] of videos.entries()) {
       const card = cards.nth(index);
       const player = card.locator('[data-video-player]');
@@ -180,8 +169,8 @@ test('the YouTube link stays available if the embedded player is blocked', async
   await context.route('https://www.youtube-nocookie.com/embed/**', (route) =>
     route.abort(),
   );
-  await page.goto('/content/');
-  const featured = page.getByRole('region', {
+  await page.goto('/blog/');
+  const featured = page.getByRole('article', {
     name: 'Postgres Indexes Explained',
     exact: true,
   });
@@ -194,17 +183,188 @@ test('the YouTube link stays available if the embedded player is blocked', async
   ).toBeVisible();
 });
 
+test('topic and format filters intersect, stop hidden players and allow replay', async ({
+  page,
+  context,
+}) => {
+  await context.route('https://www.youtube-nocookie.com/embed/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Player</title>' }),
+  );
+  await page.goto('/blog/');
+  const formats = page.getByRole('group', { name: 'Filter by format' });
+  const topics = page.getByRole('group', { name: 'Filter by topic' });
+  const card = page.getByRole('article', {
+    name: videos[0].title,
+    exact: true,
+  });
+  await card.getByRole('button', { name: `Play ${videos[0].title}` }).click();
+  await expect(card.locator('iframe')).toHaveCount(1);
+  await formats.getByRole('button', { name: 'Read', exact: true }).click();
+  await expect(
+    formats.getByRole('button', { name: 'Read', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(card).toBeHidden();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('1 entry shown.');
+  await formats.getByRole('button', { name: 'Watch', exact: true }).click();
+  await expect(card).toBeVisible();
+  await card.getByRole('button', { name: `Play ${videos[0].title}` }).click();
+  await expect(card.locator('iframe')).toHaveCount(1);
+  await topics
+    .getByRole('button', { name: 'Life & learning', exact: true })
+    .click();
+  await expect(page.getByText('No entries match these filters.')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('0 entries shown.');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await topics.getByRole('button', { name: 'All topics', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('2 entries shown.');
+  await formats
+    .getByRole('button', { name: 'All formats', exact: true })
+    .click();
+  await expect(page.getByRole('status')).toHaveText('3 entries shown.');
+});
+
+test('the keyboard view switch keeps focus and filters, with grid restored on reload', async ({
+  page,
+}) => {
+  await page.goto('/blog/');
+  const collection = page.locator('#publications');
+  const view = page.locator('[data-publication-view]');
+  const formats = page.getByRole('group', { name: 'Filter by format' });
+  const topics = page.getByRole('group', { name: 'Filter by topic' });
+  await expect(collection).toHaveAttribute('data-view', 'grid');
+  await expect(view.locator('[data-view-icon]:not([hidden])')).toHaveAttribute(
+    'data-view-icon',
+    'list',
+  );
+  await view.focus();
+  await view.press('Space');
+  await expect(collection).toHaveAttribute('data-view', 'list');
+  await expect(view).toHaveAccessibleName('Grid view');
+  await expect(view.locator('[data-view-icon]:not([hidden])')).toHaveAttribute(
+    'data-view-icon',
+    'grid',
+  );
+  await expect(view).toBeFocused();
+  await topics
+    .getByRole('button', { name: 'Life & learning', exact: true })
+    .click();
+  await formats.getByRole('button', { name: 'Read', exact: true }).click();
+  await expect(collection).toHaveAttribute('data-view', 'list');
+  await expect(page.getByRole('status')).toHaveText('1 entry shown.');
+  await view.focus();
+  await view.press('Enter');
+  await expect(collection).toHaveAttribute('data-view', 'grid');
+  await expect(view).toHaveAccessibleName('List view');
+  await expect(view.locator('[data-view-icon]:not([hidden])')).toHaveAttribute(
+    'data-view-icon',
+    'list',
+  );
+  await expect(view).toBeFocused();
+  await expect(page.getByRole('status')).toHaveText('1 entry shown.');
+  await expect(
+    formats.getByRole('button', { name: 'Read', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await view.click();
+  await page.reload();
+  await expect(collection).toHaveAttribute('data-view', 'grid');
+  await expect(view).toHaveAccessibleName('List view');
+});
+
+test('list rows are smaller than grid cards and retain Read and Watch actions', async ({
+  page,
+}) => {
+  await page.goto('/blog/');
+  const cards = page.locator('#publications .publication-card');
+  const gridBoxes = await cards.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().height),
+  );
+  await page.getByRole('button', { name: 'List view', exact: true }).click();
+  const rows = await cards.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
+  for (const [index, row] of rows.entries()) {
+    expect(row.height).toBeLessThan(gridBoxes[index] * 0.9);
+    expect(row.x).toBeCloseTo(rows[0].x, 0);
+    expect(row.width).toBeCloseTo(rows[0].width, 0);
+    if (index > 0) {
+      expect(row.y).toBeGreaterThanOrEqual(
+        rows[index - 1].y + rows[index - 1].height,
+      );
+    }
+  }
+  await expect(
+    page.getByRole('link', { name: /^Watch on YouTube/ }),
+  ).toHaveCount(2);
+  await page
+    .getByRole('link', {
+      name: "Read about Hello, world: why I'm starting this blog",
+    })
+    .click();
+  await expect(page).toHaveURL(/\/blog\/hello-world\/$/);
+});
+
+test('list playback expands the player and switching layouts preserves it', async ({
+  page,
+  context,
+}) => {
+  const embeds: string[] = [];
+  await context.route('https://www.youtube-nocookie.com/embed/**', (route) => {
+    embeds.push(route.request().url());
+    return route.fulfill({
+      contentType: 'text/html',
+      body: '<title>Player</title>',
+    });
+  });
+  await page.goto('/blog/');
+  const card = page.getByRole('article', {
+    name: videos[0].title,
+    exact: true,
+  });
+  const player = card.locator('[data-video-player]');
+  const view = page.locator('[data-publication-view]');
+  await view.click();
+  const thumbnail = await player.boundingBox();
+  await card.getByRole('button', { name: `Play ${videos[0].title}` }).click();
+  const frame = player.locator('iframe');
+  const original = await frame.elementHandle();
+  await expect(frame).toBeFocused();
+  const playing = await player.boundingBox();
+  const row = await card.boundingBox();
+  expect(playing!.width).toBeGreaterThan(thumbnail!.width * 2);
+  expect(playing!.width).toBeGreaterThan(row!.width * 0.85);
+  for (const layout of ['grid', 'list']) {
+    await view.click();
+    await expect(page.locator('#publications')).toHaveAttribute(
+      'data-view',
+      layout,
+    );
+    expect(await original!.evaluate((element) => element.isConnected)).toBe(
+      true,
+    );
+  }
+  await expect.poll(() => embeds.length).toBe(1);
+  const formats = page.getByRole('group', { name: 'Filter by format' });
+  await formats.getByRole('button', { name: 'Read', exact: true }).click();
+  await expect(frame).toHaveCount(0);
+  await formats.getByRole('button', { name: 'Watch', exact: true }).click();
+  expect((await player.boundingBox())!.width).toBeCloseTo(thumbnail!.width, 0);
+  await card.getByRole('button', { name: `Play ${videos[0].title}` }).click();
+  await expect(frame).toBeFocused();
+});
+
 test.describe('content without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('video thumbnails retain usable YouTube links without play buttons', async ({
     page,
   }) => {
-    for (const path of ['/', '/content/']) {
+    for (const path of ['/', '/blog/']) {
       await page.goto(path);
-      const cards = page
-        .getByRole('region', { name: 'Latest videos' })
-        .getByRole('article');
+      const cards = page.locator('[data-publication]:has([data-video-id])');
       await expect(cards).toHaveCount(2);
       for (const [index, video] of videos.entries()) {
         const card = cards.nth(index);
@@ -221,26 +381,41 @@ test.describe('content without JavaScript', () => {
     }
   });
 
-  test('recent published posts and the reading banner navigate to the blog', async ({
+  test('the old content address redirects without JavaScript and native article links still work', async ({
     page,
   }) => {
     await page.goto('/content/');
-    const posts = page.getByRole('region', { name: 'Recent posts' });
-    await expect(posts.locator('a[href="/blog/jest-to-vitest/"]')).toHaveCount(
+    await expect(page).toHaveURL(/\/blog\/$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://iamcee.com/blog/',
+    );
+    await expect(
+      page.getByRole('group', { name: 'Filter by format' }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'List view', exact: true }),
+    ).toHaveCount(0);
+    await expect(page.locator('#publications')).toHaveAttribute(
+      'data-view',
+      'grid',
+    );
+    await expect(page.locator('a[href="/blog/jest-to-vitest/"]')).toHaveCount(
       0,
     );
-    await posts
+    await page
       .getByRole('link', {
         name: "Read about Hello, world: why I'm starting this blog",
       })
       .click();
     await expect(page).toHaveURL(/\/blog\/hello-world\/$/);
     await expect(page.locator('.prose h2')).toHaveCount(2);
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Videos & posts', exact: true })
-      .click();
-    await page.getByRole('link', { name: 'Read the blog' }).click();
+    await page.locator('.back').click();
     await expect(page).toHaveURL(/\/blog\/$/);
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'The Lab', exact: true }),
+    ).toHaveAttribute('href', '/lab/');
   });
 });

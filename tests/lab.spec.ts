@@ -16,12 +16,12 @@ test('the portfolio Lab callout opens the new page and its browse link reaches e
   await expect(
     page
       .locator('#follow')
-      .getByRole('link', { name: 'See all videos & posts' }),
-  ).toHaveAttribute('href', '/content/');
+      .getByRole('link', { name: 'Explore the blog & videos' }),
+  ).toHaveAttribute('href', '/blog/');
   await page.getByRole('link', { name: 'Visit the lab', exact: true }).click();
   await expect(page).toHaveURL(/\/lab\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Experiments in design and code.',
+    'A place to try things out.',
   );
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();

@@ -3,6 +3,10 @@
 export const site = {
   name: 'Brian Cheruiyot',
   brand: 'Bryce Cee',
+  tagline: 'Tech, life & learning',
+  description:
+    "Tech, projects, and life beyond the code. I'm Bryce Cee, sharing what I'm building, what I'm learning, and experiences along the way.",
+  bio: "Software engineer at Microsoft, sharing what I'm building, what I'm learning, and life beyond the screen.",
   email: 'hi@iamcee.com',
   linkedin: 'https://www.linkedin.com/in/bryan-cee',
   github: 'https://github.com/Bryan-Cee',
@@ -16,6 +20,7 @@ export const topics = [
   'Developer tools',
   'Design & frontend',
   'AI engineering',
+  'Life & learning',
 ] as const;
 
 export const stats = [
@@ -31,17 +36,17 @@ export const stats = [
 
 export const focus = [
   {
-    title: 'Developer tools',
-    text: 'Build systems, CI/CD, monorepo tooling and package publishing that stay fast and reliable at scale.',
+    title: 'Tech & building',
+    text: "The tools I'm trying, the things I'm making, and what I learn along the way. Sometimes a deep dive, sometimes a small experiment.",
   },
   {
-    title: 'Design & frontend',
-    text: 'From Figma mockups to design systems and accessible, fast React interfaces, with care for every detail.',
-    passion: true,
+    title: 'Life beyond the screen',
+    text: "Everyday experiences, personal growth, and the things I'm figuring out outside work. There's more to the story than the code.",
+    highlight: true,
   },
   {
-    title: 'AI engineering',
-    text: 'Coding agents, MCP servers, agent evaluations, and prompt and context engineering that hold up in production.',
+    title: 'Work & learning',
+    text: "Lessons from building software, the questions I'm asking now, and the skills I'm learning next.",
   },
 ];
 
@@ -88,7 +93,7 @@ export const designWork = [
   {
     meta: 'GAME · WEB APP · UI REDESIGN',
     title: 'RareDraw',
-    text: 'A cards game web app. Redesigned the gameplay, shop, checkout and admin screens.',
+    text: 'A cards game web app. Designed and built the product from the ground up.',
     link: { href: 'https://app.raredraw.com', label: 'app.raredraw.com' },
   },
   {
@@ -97,7 +102,7 @@ export const designWork = [
     text: 'Turned customer requirements into client-approved, high-fidelity mockups, then built them in React and TypeScript. Cut page-load time by about 50% with bundle analysis, code splitting and lazy loading.',
   },
   {
-    meta: 'OFCOLOR · FINANCIAL WELLNESS · 2020–21',
+    meta: 'OFCOLOR · FINANCIAL WELLNESS · 2020-21',
     title: 'OfColor',
     text: 'Responsive, accessible React interfaces for a US financial-wellness platform, built on reusable components with sign-in and permission flows.',
   },

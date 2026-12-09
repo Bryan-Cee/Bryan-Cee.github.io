@@ -1,16 +1,16 @@
-[![Bryce Cee logo and brand banner: Engineering developer experience. Designing interfaces for people.](public/bryce-cee-assets/bryce-cee-linkedin-banner-1584x396.png)](https://iamcee.com)
+[![Bryce Cee brand logo](public/social-card.svg)](https://iamcee.com)
 
 # Bryce Cee
 
-**Developer tools. Design & frontend. AI engineering.**
+**Tech. Life. Learning.**
 
-I'm Bryce, a software engineer based in Nairobi, Kenya. I build developer tools that make engineers faster and interfaces people enjoy using.
+I'm Bryce, a software engineer based in Nairobi, Kenya. I share what I'm building, what I'm learning, and life beyond the screen.
 
-At Microsoft, I work on developer tooling and CI/CD for a monorepo of **4,000+ packages** and **1,500+ builds a day**. Design and frontend are where my heart is: turning ideas into clear mockups, then into fast, accessible interfaces.
+I've been building software since November 2018, from frontend experiences to developer tools. At Microsoft, I work on tooling and CI/CD for a monorepo of **4,000+ packages** and **1,500+ builds a day**. That's part of my background, not the limit of what I want to explore.
 
-[Explore my work](https://iamcee.com/#work) · [Get in touch](mailto:hi@iamcee.com)
+[Blog & videos](https://iamcee.com/blog/) · [Explore my work](https://iamcee.com/#work) · [Get in touch](mailto:hi@iamcee.com)
 
-## What I do
+## My engineering background
 
 - **Developer tools:** Faster builds, reliable CI/CD, monorepo tooling, test migrations and package publishing that work at scale.
 - **Design & frontend:** From Figma to production, with thoughtful design systems, accessible React and Next.js interfaces, and attention to performance.
@@ -34,8 +34,24 @@ I'm open to select freelance projects: shaping an interface from idea to product
 
 ## Follow along
 
-I write about developer tools, interface craft and AI in engineering, and share design experiments and small app builds.
+Tech walkthroughs, projects, lessons from work, personal growth and everyday life. Sometimes code, sometimes a conversation.
 
-[Blog](https://iamcee.com/blog/) · [Videos & posts](https://iamcee.com/content/) · [The Lab](https://iamcee.com/lab/)
+[Blog & videos](https://iamcee.com/blog/) · [The Lab](https://iamcee.com/lab/)
 
 [GitHub](https://github.com/Bryan-Cee) · [YouTube](https://www.youtube.com/@bryce_cee) · [X](https://x.com/cee_bryce) · [LinkedIn](https://www.linkedin.com/in/bryan-cee)
+
+## Publishing an article and video together
+
+The blog shows one entry per publication, with Read, Watch, or both. Add video
+metadata and a self-hosted thumbnail in `src/data/content.ts`. To pair an article
+with that video, set its optional `videoId` front matter to the matching YouTube ID.
+Pair only matching content, not articles and videos that merely share a topic.
+Each video can be paired with one article; unknown or duplicate pairings fail the
+build.
+
+Articles without a `videoId` and videos without an article remain independent.
+Draft articles are visible in development only; a public video paired with a
+draft still appears on its own in production. Featured entries come first,
+followed by other articles in date order and unpaired videos in data order.
+The Lab remains separate, and the previous `/content/` address redirects to
+`/blog/`. Existing article URLs do not change.

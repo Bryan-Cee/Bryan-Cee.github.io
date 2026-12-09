@@ -85,8 +85,6 @@ import { site } from '../data/site';
 </dialog>
 
 <script>
-  import { setupExploreNav } from '../lib/explore-nav';
-
   const nav = document.querySelector<HTMLElement>('.nav');
   const links = document.querySelector<HTMLElement>('.nav__links');
   const dialog = document.querySelector<HTMLDialogElement>('#mobile-menu');
@@ -109,7 +107,6 @@ import { site } from '../data/site';
     const list = links.querySelector<HTMLElement>('.nav__list')!;
     const contact = links.querySelector<HTMLElement>('.nav__contact')!;
     const number = (value: string) => parseFloat(value) || 0;
-    const explore = setupExploreNav(links);
     let requiredWidth = 0;
 
     const updateLayout = () => {
@@ -140,12 +137,10 @@ import { site } from '../data/site';
         'data-mobile-collapsed',
         nav.clientWidth < requiredWidth,
       );
-      explore.sync(nav.hasAttribute('data-mobile-collapsed'));
     };
 
     trigger.addEventListener('click', () => {
       if (!nav.hasAttribute('data-mobile-collapsed') || dialog.open) return;
-      explore.close();
       // Move the existing navigation tree instead of duplicating links.
       slot.append(links);
       dialog.showModal();
@@ -162,7 +157,6 @@ import { site } from '../data/site';
       }
     });
     dialog.addEventListener('close', () => {
-      explore.close();
       parent.insertBefore(links, next);
       trigger.setAttribute('aria-expanded', 'false');
       updateLayout();

@@ -1,13 +1,14 @@
 ---
 import { getPosts } from '../lib/posts';
+import { mergePublications } from '../lib/publications';
+import { videos } from '../data/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import LogoMark from '../components/LogoMark.astro';
 import SocialIcon from '../components/SocialIcon.astro';
-import PostCard from '../components/PostCard.astro';
+import PublicationGrid from '../components/PublicationGrid.astro';
 import FollowAlong from '../components/FollowAlong.astro';
-import VideoList from '../components/VideoList.astro';
 import {
   site,
   stats,
@@ -22,7 +23,7 @@ import {
   toolbox,
 } from '../data/site';
 
-const latest = (await getPosts()).slice(0, 3);
+const publications = mergePublications(await getPosts(), videos).slice(0, 6);
 const cvRequestSubject = `CV request - ${site.brand}`;
 const cvRequestBody = [
   `Hi ${site.brand},`,
@@ -45,17 +46,19 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
     <section id="top" class="container hero">
       <div class="hero__text">
         <div class="eyebrow">
-          Software engineer · Developer tools · Design &amp; frontend
+          Software engineer · Microsoft · since November 2018
         </div>
         <h1 class="h1">
-          I build developer tools that make engineers faster, and interfaces
-          people enjoy using<span class="amber-dot">.</span>
+          I help teams ship software faster and create better experiences for
+          users
+          <span class="amber-dot">.</span>
         </h1>
         <p class="lead">
-          By day I build developer tools at Microsoft for a monorepo of 4,000+
-          packages and 1,500+ builds a day. Design and frontend are where my
-          heart is: turning ideas into clear mockups, then into fast, accessible
-          React interfaces. 7+ years in, and open to select freelance projects.
+          I'm Bryce, a software engineer at Microsoft. I've been building
+          software since November 2018. I turn ideas into fast, accessible
+          products and improve the systems teams use to build and ship software.
+          My work includes AI-assisted workflows that save around 200
+          engineering hours a quarter.
         </p>
         <div class="btn-row">
           <a class="btn btn--paper" href="#work">
@@ -126,13 +129,13 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
 
   <main>
     <section class="container section" style="padding-top: 96px">
-      <h2 class="h2">What I focus on</h2>
+      <h2 class="h2">What I share and explore</h2>
       <div class="grid">
         {focus.map((f, i) => (
-          <div class:list={['card', { 'card--dark': f.passion }]}>
+          <div class:list={['card', { 'card--dark': f.highlight }]}>
             <div class="card__top">
               <span class="mono">0{i + 1}</span>
-              {f.passion && <span class="tag">MY PASSION</span>}
+              {f.highlight && <span class="tag">BEYOND WORK</span>}
             </div>
             <h3 style="font-size: 24px">{f.title}</h3>
             <p class="body">{f.text}</p>
@@ -142,7 +145,7 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
     </section>
 
     <section id="work" class="container section">
-      <h2 class="h2">Developer tools</h2>
+      <h2 class="h2">Selected engineering work</h2>
       <article class="feature">
         <div class="feature__intro">
           <div class="mono" style="color: var(--amber); font-size: 13px">
@@ -181,7 +184,7 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
         <div style="display: flex; align-items: center; gap: 10px">
           <span class="dot"></span>
           <span class="eyebrow eyebrow--light" style="font-size: 12px">
-            Where my heart is
+            Another side of my craft
           </span>
         </div>
         <h2 class="h2">Design &amp; frontend</h2>
@@ -267,23 +270,17 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
       </div>
     </section>
 
-    <div class="container section">
-      <VideoList defineYoutubeSymbol />
-    </div>
-
-    {latest.length > 0 && (
-      <section class="container section">
+    {publications.length > 0 && (
+      <section class="container section" aria-labelledby="publications">
         <div class="section-head">
-          <h2 class="h2">From the blog</h2>
+          <h2 class="h2" id="publications">
+            From the blog &amp; channel
+          </h2>
           <a class="card__link" href="/blog/">
-            All posts →
+            Explore all →
           </a>
         </div>
-        <div class="grid">
-          {latest.map((post) => (
-            <PostCard post={post} />
-          ))}
-        </div>
+        <PublicationGrid publications={publications} />
       </section>
     )}
 
@@ -319,12 +316,12 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
     <div class="container contact">
       <div class="contact__text">
         <h2 class="contact__title">
-          A product that needs to feel great, or a pipeline that needs to be
-          fast? Let's talk<span class="amber-dot">.</span>
+          Have an idea, a project, or a story to share? Let's talk
+          <span class="amber-dot">.</span>
         </h2>
         <p class="lead" style="font-size: 17px">
-          Open to freelance projects, roles, talks and conversations about
-          developer tools, design, frontend and AI engineering.
+          Open to freelance projects, roles, talks and collaborations, or a
+          conversation about tech, work and life.
         </p>
       </div>
       <div class="contact__links">

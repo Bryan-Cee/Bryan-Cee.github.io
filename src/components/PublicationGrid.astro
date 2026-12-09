@@ -1,0 +1,45 @@
+---
+import type { Publication } from '../lib/publications';
+import PublicationCard from './PublicationCard.astro';
+
+interface Props {
+  publications: Publication[];
+  id?: string;
+}
+const { publications, id } = Astro.props;
+---
+
+<ul id={id} class="publication-grid" data-view="grid" role="list">
+  {publications.map((publication) => (
+    <li
+      data-publication={publication.id}
+      data-topic={publication.topic}
+      data-formats={[
+        publication.article && 'article',
+        publication.video && 'video',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <PublicationCard publication={publication} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .publication-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    min-inline-size: 0;
+  }
+  .publication-grid[data-view='list'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+</style>

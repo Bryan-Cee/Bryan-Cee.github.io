@@ -8,8 +8,8 @@ interface Props {
   description?: string;
 }
 const {
-  title = `${site.brand} · Developer tools, design & frontend`,
-  description = 'Software engineer building developer tools at Microsoft, with a passion for design and frontend. Based in Nairobi.',
+  title = `${site.tagline} · ${site.brand}`,
+  description = site.description,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL('/social-card.png', Astro.site);

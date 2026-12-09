@@ -30,6 +30,7 @@ test('the compact header opens one numbered navigation tree and restores focus o
     '03',
     '04',
     '05',
+    '06',
   ]);
   await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(1);
   await expect(
@@ -79,7 +80,7 @@ test('Portfolio and section links dismiss the menu and keep their destinations',
   await page.getByRole('button', { name: 'Open menu' }).click();
   const dialog = page.getByRole('dialog', { name: 'Navigation menu' });
   await expect(
-    dialog.getByRole('link', { name: 'Blog', exact: true }),
+    dialog.getByRole('link', { name: 'Blog & videos', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await dialog.getByRole('link', { name: 'Portfolio', exact: true }).click();
   await expect(page).toHaveURL('/');
@@ -126,13 +127,7 @@ test('the menu theme button toggles immediately and stays in sync with the heade
 test('social and contact icons render on every published mobile menu', async ({
   page,
 }) => {
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     await page.goto(path);
     await page.getByRole('button', { name: 'Open menu' }).click();
     const dialog = page.getByRole('dialog', { name: 'Navigation menu' });
@@ -173,8 +168,8 @@ test('resizing to desktop restores inline links and short screens can scroll the
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
   await expect(
-    page.getByRole('navigation', { name: 'Main' }).getByRole('button', {
-      name: 'Blog, videos & lab',
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', {
+      name: 'Blog & videos',
       exact: true,
     }),
   ).toBeVisible();
@@ -210,7 +205,7 @@ test.describe('navigation without JavaScript', () => {
     await page
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', {
-        name: 'Blog',
+        name: 'Blog & videos',
         exact: true,
       })
       .click();

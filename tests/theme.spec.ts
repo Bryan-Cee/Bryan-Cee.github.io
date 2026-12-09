@@ -52,13 +52,7 @@ for (const scheme of ['light', 'dark'] as const) {
       scheme === 'dark' ? 'rgb(14, 17, 22)' : 'rgb(245, 243, 238)';
     const oppositeBackground =
       opposite === 'dark' ? 'rgb(14, 17, 22)' : 'rgb(245, 243, 238)';
-    for (const path of [
-      '/',
-      '/blog/',
-      '/content/',
-      '/lab/',
-      '/blog/hello-world/',
-    ]) {
+    for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
       await page.goto(path);
       await expect(page.locator('body')).toHaveCSS(
         'background-color',
@@ -113,13 +107,7 @@ test('a selected theme persists across portfolio, blog, and reloads', async ({
     'background-color',
     'rgb(22, 27, 34)',
   );
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     await page.goto(path);
     await expect(page.locator('body')).toHaveCSS(
       'background-color',
@@ -350,13 +338,7 @@ test.describe('themes without JavaScript', () => {
   test('published pages follow system colors without client-side enhancement', async ({
     page,
   }) => {
-    for (const path of [
-      '/',
-      '/blog/',
-      '/content/',
-      '/lab/',
-      '/blog/hello-world/',
-    ]) {
+    for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
       await page.emulateMedia({ colorScheme: 'light' });
       await page.goto(path);
       await expect(page.locator('body')).toHaveCSS(

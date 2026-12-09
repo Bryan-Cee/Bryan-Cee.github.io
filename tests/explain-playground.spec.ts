@@ -32,7 +32,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 test('ordinary pages do not load the playground runtime', async ({ page }) => {
-  for (const path of ['/', '/blog/', '/content/', '/blog/hello-world/']) {
+  for (const path of ['/', '/blog/', '/blog/hello-world/']) {
     await page.goto(path);
     await expect(
       page.locator('script[src="/scripts/explain-playground.js"]'),

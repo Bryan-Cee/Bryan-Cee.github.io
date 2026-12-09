@@ -5,9 +5,15 @@ import SocialIcon from './SocialIcon.astro';
 
 interface Props {
   video: Video;
+  showLink?: boolean;
+  sizes?: string;
 }
 
-const { video } = Astro.props;
+const {
+  video,
+  showLink = true,
+  sizes = '(min-width: 900px) 820px, calc(100vw - 48px)',
+} = Astro.props;
 ---
 
 <div
@@ -20,7 +26,7 @@ const { video } = Astro.props;
       src={video.thumbnail}
       alt=""
       widths={[480, 960, 1280]}
-      sizes="(min-width: 1200px) 560px, (min-width: 700px) 50vw, calc(100vw - 48px)"
+      sizes={sizes}
       format="webp"
       loading="lazy"
     />
@@ -40,18 +46,24 @@ const { video } = Astro.props;
       <span class="video-preview__label">Play</span>
     </button>
   </div>
-  <div class="video-preview__links">
-    <a
-      href={`https://www.youtube.com/watch?v=${video.id}`}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <SocialIcon name="youtube" />
-      Watch on YouTube
-      <span class="sr-only">: {video.title} (opens in a new tab)</span>
-    </a>
-    <span>Playing loads YouTube.</span>
-  </div>
+  {showLink && (
+    <div class="video-preview__links">
+      <a
+        href={`https://www.youtube.com/watch?v=${video.id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <SocialIcon
+          name="youtube"
+          defineSymbol
+          namespace={`video-preview-${video.id}`}
+        />
+        Watch on YouTube
+        <span class="sr-only">: {video.title} (opens in a new tab)</span>
+      </a>
+      <span>Playing loads YouTube.</span>
+    </div>
+  )}
 </div>
 
 <script>
@@ -65,23 +77,23 @@ const { video } = Astro.props;
     if (!button || !player || !videoId || !videoTitle) continue;
 
     button.hidden = false;
-    button.addEventListener(
-      'click',
-      () => {
-        const frame = document.createElement('iframe');
-        frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0`;
-        frame.title = `${videoTitle} video player`;
-        frame.width = '1280';
-        frame.height = '720';
-        frame.allow =
-          'autoplay; encrypted-media; picture-in-picture; fullscreen';
-        frame.allowFullscreen = true;
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        player.replaceChildren(frame);
-        frame.focus();
-      },
-      { once: true },
-    );
+    const placeholder = [...player.childNodes];
+    preview.addEventListener('video-preview:reset', () => {
+      if (player.querySelector('iframe'))
+        player.replaceChildren(...placeholder);
+    });
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0`;
+      frame.title = `${videoTitle} video player`;
+      frame.width = '1280';
+      frame.height = '720';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.replaceChildren(frame);
+      frame.focus();
+    });
   }
 </script>
 
