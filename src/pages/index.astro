@@ -9,9 +9,9 @@ import LogoMark from '../components/LogoMark.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import PublicationGrid from '../components/PublicationGrid.astro';
 import FollowAlong from '../components/FollowAlong.astro';
+import CompanyCarousel from '../components/CompanyCarousel.astro';
 import {
   site,
-  stats,
   focus,
   microsoftResults,
   microsoftTags,
@@ -115,16 +115,7 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
       </figure>
     </section>
 
-    <div class="container stats-wrap">
-      <dl class="stats">
-        {stats.map((s) => (
-          <div class="stat">
-            <dt>{s.label}</dt>
-            <dd class:list={[{ 'amber-dot': s.accent }]}>{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <CompanyCarousel />
   </header>
 
   <main>
@@ -434,32 +425,6 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
   .portrait figcaption {
     color: var(--muted);
     font-size: 13px;
-  }
-
-  .stats-wrap {
-    padding-bottom: 72px;
-  }
-  .stats {
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    border-top: 1px solid var(--border);
-  }
-  .stat {
-    padding: 24px 24px 0 0;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 6px;
-  }
-  .stat dt {
-    font-size: 14px;
-    color: var(--muted);
-  }
-  .stat dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 40px;
   }
 
   .card__top {

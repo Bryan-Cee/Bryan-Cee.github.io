@@ -55,3 +55,18 @@ draft still appears on its own in production. Featured entries come first,
 followed by other articles in date order and unpaired videos in data order.
 The Lab remains separate, and the previous `/content/` address redirects to
 `/blog/`. Existing article URLs do not change.
+
+## Company logos
+
+The full-width homepage logo carousel uses the companies from the experience
+timeline in `src/data/site.ts`. Its five logos are self-hosted in
+`public/images/companies/`; each entry's `logo.source` records the official
+company asset URL. The Techno Brain image is resized for this strip. Transparent
+CSS masks render each logo in the theme's muted grey, without tiles or backgrounds.
+SwingDev uses the full logo from its official homepage, rather than the wordmark alone.
+Hover reveals the brand artwork. White SVG lettering follows the theme's text
+color so it remains visible on both light and dark backgrounds.
+
+Hovering, keyboard focus and the pause control stop the animation. Touch and
+reduced-motion users get a natively scrollable row. Logos have no buttons or
+tooltips; roles and work summaries remain in the Experience section.

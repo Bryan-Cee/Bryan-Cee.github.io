@@ -23,17 +23,6 @@ export const topics = [
   'Life & learning',
 ] as const;
 
-export const stats = [
-  { value: '7+', label: 'years building software' },
-  { value: '4,000+', label: 'packages in the monorepo I support' },
-  { value: '1,500+', label: 'builds a day on systems I run' },
-  {
-    value: '~200',
-    label: 'engineering hours saved a quarter by one AI workflow',
-    accent: true,
-  },
-];
-
 export const focus = [
   {
     title: 'Tech & building',
@@ -119,26 +108,69 @@ export const designSkills = [
 
 export const experience = [
   {
+    id: 'microsoft',
+    company: 'Microsoft',
+    logo: {
+      src: '/images/companies/microsoft.png',
+      width: 216,
+      height: 46,
+      source:
+        'https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE1Mu3b?ver=5c31',
+    },
     when: '2021 — Present',
     title: 'Microsoft East Africa · Software Engineer II',
     text: 'Developer tools, CI/CD and AI-assisted workflows for a 4,000+ package monorepo. Software Engineer from 2021, promoted to Software Engineer II in April 2024.',
   },
   {
+    id: 'swingdev',
+    company: 'Swing Development / SwingDev',
+    logo: {
+      src: '/images/companies/swingdev.svg',
+      width: 303,
+      height: 61,
+      source: 'https://www.swing.dev/swingdev-logo.svg',
+    },
     when: '2020 — 2021',
     title: 'Swing Development · Frontend Developer, freelance',
     text: 'React and TypeScript interfaces for OfColor, a US financial-wellness platform on AWS, working independently across time zones.',
   },
   {
+    id: 'remotemore',
+    company: 'RemoteMore',
+    logo: {
+      src: '/images/companies/remotemore.svg',
+      width: 200,
+      height: 31,
+      source: 'https://remotemore.com/images/full-logo.svg',
+    },
     when: '2020',
     title: 'RemoteMore / ACELR8 · Full-Stack Developer, freelance',
     text: 'Built Compass, a recruitment product, from client mockups to production, and cut page-load time by about 50%.',
   },
   {
+    id: 'techno-brain',
+    company: 'Techno Brain Group',
+    logo: {
+      src: '/images/companies/techno-brain.png',
+      width: 432,
+      height: 120,
+      source:
+        'https://tbgwebsite.s3.eu-west-1.amazonaws.com/storage/uploads/2025/02/01221229/TBL-Full-Color2.png',
+    },
     when: '2019 — 2021',
     title: 'Techno Brain Group · Software Development Engineer',
     text: 'Moved a monolithic AngularJS app to React and TypeScript frontend, lifting feature-completion rate by about 40%.',
   },
   {
+    id: 'andela',
+    company: 'Andela',
+    logo: {
+      src: '/images/companies/andela.svg',
+      width: 103,
+      height: 26,
+      source:
+        'https://cdn.prod.website-files.com/68d70d46269e8933e5f35eee/69b2b87d88b723bf4373d094_andela_logo.svg',
+    },
     when: '2018 — 2019',
     title: 'Andela · Software Engineer',
     text: 'Helped launch Converge, a meeting-room booking product, and as Technical Product Owner mentored a four-person team in Rwanda that shipped in three months against a four-month estimate.',

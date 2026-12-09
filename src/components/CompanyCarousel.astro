@@ -1,0 +1,471 @@
+---
+import { experience } from '../data/site';
+import swingdev from '../../public/images/companies/swingdev.svg?raw';
+import remotemore from '../../public/images/companies/remotemore.svg?raw';
+import andela from '../../public/images/companies/andela.svg?raw';
+
+const svgLogos: Record<string, string> = { swingdev, remotemore, andela };
+---
+
+<section
+  class="company-carousel"
+  aria-labelledby="companies-title"
+  aria-roledescription="carousel"
+  data-company-carousel
+>
+  <div class="container company-carousel__heading">
+    <h2 id="companies-title">Where I've worked</h2>
+    <div class="company-carousel__controls" data-company-controls hidden>
+      <button
+        type="button"
+        aria-label="Previous company"
+        data-company-direction="-1"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="m14 5-7 7 7 7"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        aria-label="Pause logo animation"
+        data-company-pause
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path data-motion-icon d="M8 5v14M16 5v14"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        aria-label="Next company"
+        data-company-direction="1"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="m10 5 7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div
+    class="company-carousel__track"
+    role="group"
+    aria-label="Companies"
+    tabindex="0"
+    data-company-track
+  >
+    {experience.map((entry, index) => (
+      <div
+        class="company-carousel__slide"
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${entry.company}, ${index + 1} of ${experience.length}`}
+        data-company-slide
+      >
+        <div class="company-logo" role="img" aria-label={entry.company}>
+          <span
+            class="company-logo__mark"
+            style={`--company-logo: url('${entry.logo.src}')`}
+            aria-hidden="true"
+          ></span>
+          <span class="company-logo__color" aria-hidden="true">
+            {svgLogos[entry.id] ? (
+              <Fragment
+                set:html={svgLogos[entry.id].replace(
+                  /fill="(?:white|#f1f1f1|#f8f8f8)"/gi,
+                  'fill="currentColor"',
+                )}
+              />
+            ) : (
+              <img
+                src={entry.logo.src}
+                width={entry.logo.width}
+                height={entry.logo.height}
+                alt=""
+              />
+            )}
+          </span>
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="sr-only" role="status" data-company-status></p>
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>(
+    '[data-company-carousel]',
+  );
+  const track = carousel?.querySelector<HTMLElement>('[data-company-track]');
+  const controls = carousel?.querySelector<HTMLElement>(
+    '[data-company-controls]',
+  );
+  const pause = carousel?.querySelector<HTMLButtonElement>(
+    '[data-company-pause]',
+  );
+
+  if (carousel && track && controls && pause) {
+    const slides = [
+      ...track.querySelectorAll<HTMLElement>('[data-company-slide]'),
+    ];
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+    const directions = [
+      ...controls.querySelectorAll<HTMLButtonElement>(
+        '[data-company-direction]',
+      ),
+    ];
+    const status = carousel.querySelector<HTMLElement>(
+      '[data-company-status]',
+    )!;
+    let animations: Animation[] = [];
+    let hovered = carousel.matches(':hover');
+    let browsing = false;
+    let paused = false;
+    let userStarted = false;
+    let visible = false;
+    let settledCompany = -1;
+    let pendingCompany: number | undefined;
+    let pendingScrollLeft: number | undefined;
+
+    const centerCompany = (index: number, smooth = false) => {
+      const slide = slides[index].getBoundingClientRect();
+      const bounds = track.getBoundingClientRect();
+      pendingScrollLeft = Math.max(
+        0,
+        Math.min(
+          track.scrollWidth - track.clientWidth,
+          track.scrollLeft +
+            slide.left +
+            slide.width / 2 -
+            bounds.left -
+            bounds.width / 2,
+        ),
+      );
+      const needsScroll = Math.abs(track.scrollLeft - pendingScrollLeft) > 1;
+      track.scrollTo({
+        left: pendingScrollLeft,
+        behavior: smooth && !reducedMotion.matches ? 'smooth' : 'instant',
+      });
+      return needsScroll;
+    };
+
+    const currentCompany = () => {
+      const bounds = track.getBoundingClientRect();
+      const center = bounds.left + bounds.width / 2;
+      const distances = slides.map((slide) => {
+        const box = slide.getBoundingClientRect();
+        return Math.abs(box.left + box.width / 2 - center);
+      });
+      return distances.indexOf(Math.min(...distances));
+    };
+
+    const update = () => {
+      const moving = !reducedMotion.matches && finePointer.matches && !browsing;
+      carousel.dataset.mode = moving ? 'moving' : 'browse';
+      if (moving && animations.length === 0) {
+        settledCompany = -1;
+        track.scrollLeft = 0;
+        const width = slides[0].getBoundingClientRect().width;
+        const distance = Math.max(
+          track.clientWidth + width,
+          slides.length * (width + 24),
+        );
+        const duration = (distance / 36) * 1000;
+        animations = slides.map((slide, index) => {
+          const animation = slide.animate(
+            [
+              { transform: `translateX(${distance - width}px)` },
+              { transform: `translateX(${-width}px)` },
+            ],
+            { duration, iterations: Infinity, easing: 'linear' },
+          );
+          animation.pause();
+          animation.currentTime =
+            ((distance - width - (index * distance) / slides.length) /
+              distance) *
+            duration;
+          return animation;
+        });
+      } else if (!moving) {
+        animations.forEach((animation) => animation.cancel());
+        animations = [];
+      }
+      const focusBlocksMotion =
+        carousel.contains(document.activeElement) &&
+        !(userStarted && document.activeElement === pause);
+      const playing =
+        moving &&
+        !paused &&
+        !hovered &&
+        !focusBlocksMotion &&
+        visible &&
+        !document.hidden;
+      animations.forEach((animation) =>
+        playing ? animation.play() : animation.pause(),
+      );
+      carousel.dataset.playing = String(playing);
+      const hidePause = reducedMotion.matches || !finePointer.matches;
+      if (hidePause && document.activeElement === pause)
+        track.focus({ preventScroll: true });
+      pause.hidden = hidePause;
+      pause.setAttribute(
+        'aria-label',
+        paused ? 'Play logo animation' : 'Pause logo animation',
+      );
+      pause
+        .querySelector('[data-motion-icon]')!
+        .setAttribute('d', paused ? 'm8 5 11 7-11 7Z' : 'M8 5v14M16 5v14');
+      const overflow =
+        slides.length * slides[0].getBoundingClientRect().width +
+          24 * (slides.length - 1) >
+        track.clientWidth + 1;
+      directions.forEach((button) => {
+        if (!overflow && document.activeElement === button)
+          track.focus({ preventScroll: true });
+        button.hidden = !overflow;
+      });
+    };
+
+    carousel.addEventListener('pointerenter', () => {
+      hovered = true;
+      update();
+    });
+    carousel.addEventListener('pointerleave', () => {
+      hovered = false;
+      if (!carousel.contains(document.activeElement)) browsing = false;
+      update();
+    });
+    carousel.addEventListener('focusin', (event) => {
+      const target = event.target as HTMLElement;
+      if (target !== pause) userStarted = false;
+      if (target.matches(':focus-visible')) browsing = true;
+      update();
+    });
+    carousel.addEventListener('focusout', () =>
+      queueMicrotask(() => {
+        if (!carousel.contains(document.activeElement)) browsing = false;
+        update();
+      }),
+    );
+    track.addEventListener(
+      'wheel',
+      () => {
+        pendingCompany = undefined;
+        pendingScrollLeft = undefined;
+        settledCompany = -1;
+        browsing = true;
+        update();
+      },
+      { passive: true },
+    );
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      userStarted = !paused;
+      if (userStarted) browsing = false;
+      update();
+    });
+    directions.forEach((button) =>
+      button.addEventListener('click', () => {
+        const current =
+          pendingCompany ??
+          (browsing && settledCompany >= 0 ? settledCompany : currentCompany());
+        browsing = true;
+        update();
+        pendingCompany =
+          (current + Number(button.dataset.companyDirection) + slides.length) %
+          slides.length;
+        if (!centerCompany(pendingCompany, true)) settle();
+      }),
+    );
+    track.addEventListener('pointerdown', () => {
+      pendingCompany = undefined;
+      pendingScrollLeft = undefined;
+      settledCompany = -1;
+    });
+
+    const settle = () => {
+      if (carousel.dataset.mode !== 'browse') return;
+      if (
+        pendingScrollLeft !== undefined &&
+        Math.abs(track.scrollLeft - pendingScrollLeft) > 1
+      )
+        return;
+      const index = pendingCompany ?? currentCompany();
+      pendingCompany = undefined;
+      pendingScrollLeft = undefined;
+      if (index !== settledCompany) {
+        status.textContent = `${slides[index].getAttribute('aria-label')}.`;
+        settledCompany = index;
+      }
+    };
+    if ('onscrollend' in window) {
+      track.addEventListener('scrollend', settle);
+    } else {
+      let timer: ReturnType<typeof setTimeout>;
+      track.addEventListener(
+        'scroll',
+        () => {
+          clearTimeout(timer);
+          timer = setTimeout(settle, 120);
+        },
+        { passive: true },
+      );
+    }
+
+    const resize = new ResizeObserver(() => {
+      pendingCompany = undefined;
+      pendingScrollLeft = undefined;
+      settledCompany = -1;
+      animations.forEach((animation) => animation.cancel());
+      animations = [];
+      update();
+    });
+    resize.observe(track);
+    reducedMotion.addEventListener('change', update);
+    finePointer.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(carousel);
+    controls.hidden = false;
+    update();
+  }
+</script>
+
+<style>
+  .company-carousel {
+    padding-block: 28px 28px;
+    border-block-start: 1px solid var(--border);
+  }
+  .company-carousel__heading,
+  .company-carousel__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .company-carousel__heading {
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: 20px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  .company-carousel__controls button {
+    display: grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    border: 1px solid var(--outline);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .company-carousel__controls button:hover {
+    border-color: var(--text);
+  }
+  .company-carousel__track {
+    position: relative;
+    display: flex;
+    gap: 24px;
+    min-block-size: 112px;
+    padding-block: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+  }
+  .company-carousel__track:focus-visible {
+    outline-offset: -3px;
+  }
+  .company-carousel__slide {
+    flex: 0 0 min(208px, 100%);
+    min-inline-size: 0;
+    scroll-snap-align: center;
+  }
+  [data-mode='moving'] .company-carousel__track {
+    overflow-x: clip;
+  }
+  [data-mode='moving'] .company-carousel__slide {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 0;
+    inline-size: min(208px, 100%);
+  }
+  .company-logo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 96px;
+    padding: 20px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+  }
+  .company-logo__mark,
+  .company-logo__color {
+    grid-area: 1 / 1;
+    display: block;
+    inline-size: 100%;
+    block-size: 44px;
+    pointer-events: none;
+  }
+  .company-logo__mark {
+    background: currentColor;
+    mask: var(--company-logo) no-repeat center / contain;
+    forced-color-adjust: none;
+  }
+  .company-logo__color {
+    color: var(--text);
+    opacity: 0;
+  }
+  .company-logo__color img,
+  .company-logo__color :global(svg) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  @media (forced-colors: none) {
+    .company-logo:hover .company-logo__mark {
+      opacity: 0;
+    }
+    .company-logo:hover .company-logo__color {
+      opacity: 1;
+    }
+  }
+  @media (forced-colors: active) {
+    .company-logo {
+      color: CanvasText;
+    }
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
