@@ -20,13 +20,7 @@ test.beforeEach(async ({ context }) => {
 test('all external links, including footers, have the correct decorative icon without JavaScript', async ({
   page,
 }) => {
-  for (const path of [
-    '/',
-    '/content/',
-    '/lab/',
-    '/blog/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/lab/', '/blog/', '/blog/hello-world/']) {
     await page.goto(path);
     const origin = new URL(page.url()).origin;
     for (const link of await page.getByRole('link').all()) {

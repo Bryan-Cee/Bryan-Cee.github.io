@@ -1,0 +1,175 @@
+---
+import { Image } from 'astro:assets';
+import type { Video } from '../data/content';
+import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+  video: Video;
+  showLink?: boolean;
+  sizes?: string;
+}
+
+const {
+  video,
+  showLink = true,
+  sizes = '(min-width: 900px) 820px, calc(100vw - 48px)',
+} = Astro.props;
+---
+
+<div
+  class="video-preview"
+  data-video-id={video.id}
+  data-video-title={video.title}
+>
+  <div class="video-preview__player" data-video-player>
+    <Image
+      src={video.thumbnail}
+      alt=""
+      widths={[480, 960, 1280]}
+      sizes={sizes}
+      format="webp"
+      loading="lazy"
+    />
+    <button
+      class="video-preview__play"
+      type="button"
+      aria-label={`Play ${video.title}`}
+      aria-description="Loads the YouTube player on this page."
+      data-play-video
+      hidden
+    >
+      <span class="video-preview__icon" aria-hidden="true">
+        <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor">
+          <path d="M3 2 19 12 3 22Z"></path>
+        </svg>
+      </span>
+      <span class="video-preview__label">Play</span>
+    </button>
+  </div>
+  {showLink && (
+    <div class="video-preview__links">
+      <a
+        href={`https://www.youtube.com/watch?v=${video.id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <SocialIcon
+          name="youtube"
+          defineSymbol
+          namespace={`video-preview-${video.id}`}
+        />
+        Watch on YouTube
+        <span class="sr-only">: {video.title} (opens in a new tab)</span>
+      </a>
+      <span>Playing loads YouTube.</span>
+    </div>
+  )}
+</div>
+
+<script>
+  for (const preview of document.querySelectorAll<HTMLElement>(
+    '[data-video-id]',
+  )) {
+    const button =
+      preview.querySelector<HTMLButtonElement>('[data-play-video]');
+    const player = preview.querySelector<HTMLElement>('[data-video-player]');
+    const { videoId, videoTitle } = preview.dataset;
+    if (!button || !player || !videoId || !videoTitle) continue;
+
+    button.hidden = false;
+    const placeholder = [...player.childNodes];
+    preview.addEventListener('video-preview:reset', () => {
+      if (player.querySelector('iframe'))
+        player.replaceChildren(...placeholder);
+    });
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0`;
+      frame.title = `${videoTitle} video player`;
+      frame.width = '1280';
+      frame.height = '720';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.replaceChildren(frame);
+      frame.focus();
+    });
+  }
+</script>
+
+<style>
+  .video-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-inline-size: 0;
+  }
+  .video-preview__player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    background: var(--ink);
+    overflow: clip;
+  }
+  .video-preview__player :global(img),
+  .video-preview__player :global(iframe) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+  .video-preview__play {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  .video-preview__play:not([hidden]) {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+  }
+  .video-preview__play:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: -5px;
+  }
+  .video-preview__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 60px;
+    block-size: 60px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .video-preview__label {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .video-preview__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .video-preview__links a {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text);
+    text-decoration-color: var(--amber);
+    text-underline-offset: 3px;
+  }
+</style>

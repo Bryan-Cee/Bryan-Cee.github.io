@@ -10,6 +10,38 @@ test.beforeEach(async ({ context }) => {
   await context.route('https://fonts.gstatic.com/**', (route) => route.abort());
 });
 
+test('text selection stays orange and readable in both themes', async ({
+  page,
+}) => {
+  for (const path of ['/', '/blog/hello-world/']) {
+    await page.goto(path);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((theme) => {
+        document
+          .querySelector('meta[name="color-scheme"]')!
+          .setAttribute('content', theme);
+      }, theme);
+      const selections = await page
+        .locator('h1, h1 span, main p, .prose strong, .prose a, .footer a')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const style = getComputedStyle(element, '::selection');
+            return {
+              color: style.color,
+              background: style.backgroundColor,
+            };
+          }),
+        );
+      for (const selection of selections) {
+        expect(selection).toEqual({
+          color: 'rgb(14, 17, 22)',
+          background: 'rgb(233, 162, 59)',
+        });
+      }
+    }
+  }
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`one click switches away from the ${scheme} system theme and another restores it`, async ({
     page,
@@ -20,13 +52,7 @@ for (const scheme of ['light', 'dark'] as const) {
       scheme === 'dark' ? 'rgb(14, 17, 22)' : 'rgb(245, 243, 238)';
     const oppositeBackground =
       opposite === 'dark' ? 'rgb(14, 17, 22)' : 'rgb(245, 243, 238)';
-    for (const path of [
-      '/',
-      '/blog/',
-      '/content/',
-      '/lab/',
-      '/blog/hello-world/',
-    ]) {
+    for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
       await page.goto(path);
       await expect(page.locator('body')).toHaveCSS(
         'background-color',
@@ -81,13 +107,7 @@ test('a selected theme persists across portfolio, blog, and reloads', async ({
     'background-color',
     'rgb(22, 27, 34)',
   );
-  for (const path of [
-    '/',
-    '/blog/',
-    '/content/',
-    '/lab/',
-    '/blog/hello-world/',
-  ]) {
+  for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
     await page.goto(path);
     await expect(page.locator('body')).toHaveCSS(
       'background-color',
@@ -318,13 +338,7 @@ test.describe('themes without JavaScript', () => {
   test('published pages follow system colors without client-side enhancement', async ({
     page,
   }) => {
-    for (const path of [
-      '/',
-      '/blog/',
-      '/content/',
-      '/lab/',
-      '/blog/hello-world/',
-    ]) {
+    for (const path of ['/', '/blog/', '/lab/', '/blog/hello-world/']) {
       await page.emulateMedia({ colorScheme: 'light' });
       await page.goto(path);
       await expect(page.locator('body')).toHaveCSS(

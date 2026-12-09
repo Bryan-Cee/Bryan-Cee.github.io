@@ -2,99 +2,179 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
-import LogoMark from '../../components/LogoMark.astro';
-import PostCard from '../../components/PostCard.astro';
-import { getPosts, formatDate, readingTime } from '../../lib/posts';
-import { topics } from '../../data/site';
+import PublicationGrid from '../../components/PublicationGrid.astro';
+import SocialIcon from '../../components/SocialIcon.astro';
+import { getPosts } from '../../lib/posts';
+import { mergePublications } from '../../lib/publications';
+import { videos } from '../../data/content';
+import { site, topics } from '../../data/site';
 
-const posts = await getPosts();
-// The newest post marked `featured: true` goes in the big card; the rest go in the grid.
-const featured = posts.find((p) => p.data.featured);
-const rest = posts.filter((p) => p !== featured);
+const publications = mergePublications(await getPosts(), videos);
 ---
 
 <BaseLayout
-  title="Blog · Bryce Cee"
-  description="Notes on developer tools, design and the craft of frontend."
+  title="Blog & videos · Bryce Cee"
+  description="Tech, work and everyday life, in words and on video. Read an article, watch an episode, or explore both formats in one place."
 >
   <header class="site-header">
     <Nav current="blog" />
     <section class="container blog-hero">
-      <div class="eyebrow">The blog</div>
+      <div class="eyebrow">Blog &amp; videos</div>
       <h1 class="blog-hero__title">
-        Notes on developer tools, design and the craft of frontend
+        Tech, life, and everything I'm learning
         <span class="amber-dot">.</span>
       </h1>
       <p class="lead">
-        What I learn building fast pipelines by day and crafted interfaces by
-        heart, plus the AI tools that are changing both.
+        Ideas, projects and everyday life, shared in words and on video. Some
+        stories have both formats. Pick the one that suits you.
       </p>
+      <div class="btn-row">
+        <a
+          class="btn btn--amber"
+          href={site.youtube}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <SocialIcon
+            name="youtube"
+            defineSymbol
+            namespace="blog-social-icon"
+          />
+          Subscribe on YouTube
+        </a>
+        <a
+          class="btn btn--outline"
+          href={site.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <SocialIcon
+            name="linkedin"
+            defineSymbol
+            namespace="blog-social-icon"
+          />
+          Follow on LinkedIn
+        </a>
+        <a
+          class="btn btn--outline"
+          href={site.x}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <SocialIcon name="x" defineSymbol namespace="blog-social-icon" />
+          Follow on X
+        </a>
+      </div>
     </section>
   </header>
 
   <main class="container blog-main">
-    <div class="filters" role="group" aria-label="Filter by topic">
+    <div class="publication-heading">
+      <h2 class="h2">Read, watch, explore</h2>
       <button
         type="button"
-        class="filter"
-        data-filter="All"
-        aria-pressed="true"
+        class="filter view-toggle"
+        aria-controls="publications"
+        aria-label="List view"
+        data-publication-view
+        hidden
       >
-        All
+        <span data-view-icon="list">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M9 6h12M9 12h12M9 18h12"></path>
+            <path d="M3 5h2v2H3zM3 11h2v2H3zM3 17h2v2H3z"></path>
+          </svg>
+        </span>
+        <span data-view-icon="grid" hidden>
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </span>
       </button>
-      {topics.map((t) => (
+    </div>
+    <div class="publication-controls">
+      <div
+        class="filters"
+        role="group"
+        aria-label="Filter by format"
+        data-publication-filter="format"
+        hidden
+      >
+        {[
+          ['All', 'All formats'],
+          ['article', 'Read'],
+          ['video', 'Watch'],
+        ].map(([value, label]) => (
+          <button
+            type="button"
+            class="filter"
+            data-filter={value}
+            aria-pressed={value === 'All' ? 'true' : 'false'}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div
+        class="filters"
+        role="group"
+        aria-label="Filter by topic"
+        data-publication-filter="topic"
+        hidden
+      >
         <button
           type="button"
           class="filter"
-          data-filter={t}
-          aria-pressed="false"
+          data-filter="All"
+          aria-pressed="true"
         >
-          {t}
+          All topics
         </button>
-      ))}
-    </div>
+        {topics.map((t) => (
+          <button
+            type="button"
+            class="filter"
+            data-filter={t}
+            aria-pressed="false"
+          >
+            {t}
+          </button>
+        ))}
+      </div>
 
-    {posts.length === 0 && (
-      <p class="body">
-        No posts yet. Add a Markdown file to <code>src/content/blog/</code>.
+      <p class="body" role="status" data-publication-status>
+        {publications.length} {publications.length === 1 ? 'entry' : 'entries'}{' '}
+        to explore.
       </p>
-    )}
-
-    {featured && (
-      <article class="featured" data-topic={featured.data.topic}>
-        <div class="featured__cover">
-          {featured.data.cover ? (
-            <img src={featured.data.cover} alt="" />
-          ) : (
-            <LogoMark size="70%" color="#252c38" class="featured__mark" />
-          )}
-        </div>
-        <div class="featured__body">
-          <div class="featured__meta">
-            <span class="tag">FEATURED</span>
-            <span>
-              {featured.data.topic} · {formatDate(featured.data.date)} ·{' '}
-              {readingTime(featured.body)}
-            </span>
-          </div>
-          <h2 class="featured__title">
-            <a href={`/blog/${featured.id}/`}>{featured.data.title}</a>
-          </h2>
-          <p class="featured__excerpt">{featured.data.excerpt}</p>
-          <span class="featured__more" aria-hidden="true">
-            Read the post →
-          </span>
-        </div>
-      </article>
-    )}
-
-    <div class="post-grid">
-      {rest.map((post) => (
-        <PostCard post={post} />
-      ))}
     </div>
+    <PublicationGrid id="publications" publications={publications} />
     <p class="empty body" hidden>
-      No posts in this topic yet.
+      No entries match these filters.
     </p>
   </main>
 
@@ -120,28 +200,73 @@ const rest = posts.filter((p) => p !== featured);
 </BaseLayout>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
-  const items = document.querySelectorAll<HTMLElement>('[data-topic]');
-  const empty = document.querySelector<HTMLElement>('.empty');
+  const viewToggle = document.querySelector<HTMLButtonElement>(
+    '[data-publication-view]',
+  );
+  const collection = document.getElementById('publications');
+  if (viewToggle && collection) {
+    viewToggle.addEventListener('click', () => {
+      const list = collection.dataset.view !== 'list';
+      collection.dataset.view = list ? 'list' : 'grid';
+      const nextView = list ? 'grid' : 'list';
+      viewToggle.setAttribute('aria-label', list ? 'Grid view' : 'List view');
+      viewToggle
+        .querySelectorAll<HTMLElement>('[data-view-icon]')
+        .forEach((icon) => {
+          icon.hidden = icon.dataset.viewIcon !== nextView;
+        });
+    });
+    viewToggle.hidden = false;
+  }
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const topic = btn.dataset.filter;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      let shown = 0;
-      items.forEach((item) => {
-        const match = topic === 'All' || item.dataset.topic === topic;
-        item.hidden = !match;
-        if (match) shown++;
+  const groups = document.querySelectorAll<HTMLElement>(
+    '[data-publication-filter]',
+  );
+  const items = document.querySelectorAll<HTMLElement>('[data-publication]');
+  const empty = document.querySelector<HTMLElement>('.empty');
+  const status = document.querySelector<HTMLElement>(
+    '[data-publication-status]',
+  );
+  const selected: Record<string, string> = { topic: 'All', format: 'All' };
+
+  groups.forEach((group) => {
+    const kind = group.dataset.publicationFilter!;
+    const buttons = group.querySelectorAll<HTMLButtonElement>('button');
+    group.hidden = false;
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        selected[kind] = button.dataset.filter!;
+        buttons.forEach((candidate) =>
+          candidate.setAttribute('aria-pressed', String(candidate === button)),
+        );
+        let shown = 0;
+        items.forEach((item) => {
+          const match =
+            (selected.topic === 'All' ||
+              item.dataset.topic === selected.topic) &&
+            (selected.format === 'All' ||
+              item.dataset.formats?.split(' ').includes(selected.format));
+          if (!match) {
+            item
+              .querySelectorAll('[data-video-id]')
+              .forEach((preview) =>
+                preview.dispatchEvent(new Event('video-preview:reset')),
+              );
+          }
+          item.hidden = !match;
+          if (match) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+        if (status)
+          status.textContent = `${shown} ${shown === 1 ? 'entry' : 'entries'} shown.`;
       });
-      if (empty) empty.hidden = shown > 0;
     });
   });
 </script>
 
 <style>
   .blog-hero {
-    padding-block: 72px 88px;
+    padding-block: 56px;
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -155,10 +280,34 @@ const rest = posts.filter((p) => p !== featured);
   }
 
   .blog-main {
-    padding-block: 56px 96px;
+    padding-block: 40px 96px;
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 24px;
+  }
+  .publication-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .publication-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .view-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 10px;
+  }
+  .view-toggle span {
+    display: flex;
   }
   .filters {
     display: flex;
@@ -184,82 +333,6 @@ const rest = posts.filter((p) => p !== featured);
 
   [hidden] {
     display: none !important;
-  }
-
-  .featured {
-    position: relative;
-    background: var(--inv-bg);
-    color: var(--paper);
-    border-radius: 24px;
-    overflow: hidden;
-    display: flex;
-    flex-wrap: wrap;
-  }
-  .featured__cover {
-    flex: 1 1 380px;
-    min-height: 280px;
-    background: var(--ink-2);
-    position: relative;
-    overflow: hidden;
-  }
-  .featured__cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  :global(.featured__mark) {
-    position: absolute;
-    left: -8%;
-    bottom: -12%;
-  }
-  .featured__body {
-    flex: 999 1 480px;
-    min-width: 0;
-    padding: clamp(28px, 4vw, 48px);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .featured__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--on-dark-3);
-  }
-  .featured__title {
-    font-size: clamp(28px, 3vw, 36px);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-  }
-  .featured__title a {
-    color: var(--paper);
-    text-decoration: none;
-  }
-  .featured__title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .featured__excerpt {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.65;
-    color: var(--on-dark-2);
-  }
-  .featured__more {
-    color: var(--amber);
-    font-weight: 600;
-    margin-top: auto;
-    padding-top: 10px;
-  }
-
-  .post-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-    gap: 20px;
   }
 
   .subscribe {

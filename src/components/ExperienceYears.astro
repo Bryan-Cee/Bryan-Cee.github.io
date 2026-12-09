@@ -1,0 +1,20 @@
+---
+import { experienceStartYear, experienceStartMonth } from '../data/site';
+
+interface Props {
+  prefix?: string;
+}
+
+const { prefix = '' } = Astro.props;
+const started = new Intl.DateTimeFormat('en', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(Date.UTC(experienceStartYear, experienceStartMonth - 1)));
+---
+
+<span
+  data-experience-years
+  data-experience-prefix={prefix}
+  set:text={`since ${started}`}
+/>

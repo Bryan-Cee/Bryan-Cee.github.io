@@ -1,20 +1,28 @@
-export const contentSeries = [
+import type { ImageMetadata } from 'astro';
+import type { topics } from './site';
+import postgresIndexesThumbnail from '../assets/videos/postgres-indexes.jpg';
+import copilotMemoryThumbnail from '../assets/videos/copilot-agentic-memory.jpg';
+
+export interface Video {
+  id: string;
+  title: string;
+  topic: (typeof topics)[number];
+  thumbnail: ImageMetadata;
+  featured?: boolean;
+}
+
+export const videos: Video[] = [
   {
+    id: 'kCHyPdytqH4',
+    title: 'Postgres Indexes Explained',
     topic: 'Developer tools',
-    title: 'Faster builds',
-    description:
-      'Speeding up CI, test migrations, monorepo tooling and the numbers behind each change.',
+    thumbnail: postgresIndexesThumbnail,
+    featured: true,
   },
   {
-    topic: 'Design & frontend',
-    title: 'Interface craft',
-    description:
-      'Redesign teardowns, mockup-to-React builds, accessibility fixes and performance wins.',
-  },
-  {
+    id: 'XuoFQx17F2c',
+    title: 'Building an Agentic Memory System for GitHub Copilot: How it Works',
     topic: 'AI engineering',
-    title: 'AI in the workflow',
-    description:
-      "Coding agents, MCP servers and evals: what works in real engineering work, and what doesn't.",
+    thumbnail: copilotMemoryThumbnail,
   },
 ];

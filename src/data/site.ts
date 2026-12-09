@@ -1,8 +1,15 @@
 // All the portfolio's facts live here, so you can update them without touching layout code.
 
+export const experienceStartYear = 2018;
+export const experienceStartMonth = 11;
+
 export const site = {
   name: 'Brian Cheruiyot',
   brand: 'Bryce Cee',
+  tagline: 'Tech, life & learning',
+  description:
+    "Tech, projects, and life beyond the code. I'm Bryce Cee, sharing what I'm building, what I'm learning, and experiences along the way.",
+  bio: "Software engineer at Microsoft, sharing what I'm building, what I'm learning, and life beyond the screen.",
   email: 'hi@iamcee.com',
   linkedin: 'https://www.linkedin.com/in/bryan-cee',
   github: 'https://github.com/Bryan-Cee',
@@ -16,32 +23,24 @@ export const topics = [
   'Developer tools',
   'Design & frontend',
   'AI engineering',
+  'Life & learning',
 ] as const;
-
-export const stats = [
-  { value: '7+', label: 'years building software' },
-  { value: '4,000+', label: 'packages in the monorepo I support' },
-  { value: '1,500+', label: 'builds a day on systems I run' },
-  {
-    value: '~200',
-    label: 'engineering hours saved a quarter by one AI workflow',
-    accent: true,
-  },
-];
 
 export const focus = [
   {
-    title: 'Developer tools',
-    text: 'Build systems, CI/CD, monorepo tooling and package publishing that stay fast and reliable at scale.',
+    title: 'Tech & building',
+    text: "The tools I'm trying, the things I'm making, and what I learn along the way. Sometimes a deep dive, sometimes a small experiment.",
   },
   {
-    title: 'Design & frontend',
-    text: 'From Figma mockups to design systems and accessible, fast React interfaces, with care for every detail.',
-    passion: true,
+    title: 'Life beyond the screen',
+    text: "Everyday experiences, personal growth, and the things I'm figuring out outside work. There's more to the story than the code.",
+    highlight: true,
   },
   {
-    title: 'AI engineering',
-    text: 'Coding agents, MCP servers, agent evaluations, and prompt and context engineering that hold up in production.',
+    title: 'Work & learning',
+    text: 'Lessons from building software',
+    experienceSuffix:
+      ", the questions I'm asking now, and the skills I'm learning next.",
   },
 ];
 
@@ -88,7 +87,7 @@ export const designWork = [
   {
     meta: 'GAME · WEB APP · UI REDESIGN',
     title: 'RareDraw',
-    text: 'A cards game web app. Redesigned the gameplay, shop, checkout and admin screens.',
+    text: 'A cards game web app. Designed and built the product from the ground up.',
     link: { href: 'https://app.raredraw.com', label: 'app.raredraw.com' },
   },
   {
@@ -97,7 +96,7 @@ export const designWork = [
     text: 'Turned customer requirements into client-approved, high-fidelity mockups, then built them in React and TypeScript. Cut page-load time by about 50% with bundle analysis, code splitting and lazy loading.',
   },
   {
-    meta: 'OFCOLOR · FINANCIAL WELLNESS · 2020–21',
+    meta: 'OFCOLOR · FINANCIAL WELLNESS · 2020-21',
     title: 'OfColor',
     text: 'Responsive, accessible React interfaces for a US financial-wellness platform, built on reusable components with sign-in and permission flows.',
   },
@@ -114,26 +113,69 @@ export const designSkills = [
 
 export const experience = [
   {
+    id: 'microsoft',
+    company: 'Microsoft',
+    logo: {
+      src: '/images/companies/microsoft.png',
+      width: 216,
+      height: 46,
+      source:
+        'https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE1Mu3b?ver=5c31',
+    },
     when: '2021 — Present',
     title: 'Microsoft East Africa · Software Engineer II',
     text: 'Developer tools, CI/CD and AI-assisted workflows for a 4,000+ package monorepo. Software Engineer from 2021, promoted to Software Engineer II in April 2024.',
   },
   {
+    id: 'swingdev',
+    company: 'Swing Development / SwingDev',
+    logo: {
+      src: '/images/companies/swingdev.svg',
+      width: 303,
+      height: 61,
+      source: 'https://www.swing.dev/swingdev-logo.svg',
+    },
     when: '2020 — 2021',
     title: 'Swing Development · Frontend Developer, freelance',
     text: 'React and TypeScript interfaces for OfColor, a US financial-wellness platform on AWS, working independently across time zones.',
   },
   {
+    id: 'remotemore',
+    company: 'RemoteMore',
+    logo: {
+      src: '/images/companies/remotemore.svg',
+      width: 200,
+      height: 31,
+      source: 'https://remotemore.com/images/full-logo.svg',
+    },
     when: '2020',
-    title: 'RemoteMore / ACELR8 · Full-Stack Developer, freelance',
+    title: 'RemoteMore · Full-Stack Developer, freelance',
     text: 'Built Compass, a recruitment product, from client mockups to production, and cut page-load time by about 50%.',
   },
   {
+    id: 'techno-brain',
+    company: 'Techno Brain Group',
+    logo: {
+      src: '/images/companies/techno-brain.png',
+      width: 432,
+      height: 120,
+      source:
+        'https://tbgwebsite.s3.eu-west-1.amazonaws.com/storage/uploads/2025/02/01221229/TBL-Full-Color2.png',
+    },
     when: '2019 — 2021',
     title: 'Techno Brain Group · Software Development Engineer',
     text: 'Moved a monolithic AngularJS app to React and TypeScript frontend, lifting feature-completion rate by about 40%.',
   },
   {
+    id: 'andela',
+    company: 'Andela',
+    logo: {
+      src: '/images/companies/andela.svg',
+      width: 103,
+      height: 26,
+      source:
+        'https://cdn.prod.website-files.com/68d70d46269e8933e5f35eee/69b2b87d88b723bf4373d094_andela_logo.svg',
+    },
     when: '2018 — 2019',
     title: 'Andela · Software Engineer',
     text: 'Helped launch Converge, a meeting-room booking product, and as Technical Product Owner mentored a four-person team in Rwanda that shipped in three months against a four-month estimate.',

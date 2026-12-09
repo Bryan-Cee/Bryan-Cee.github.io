@@ -7,6 +7,7 @@ export const topicColor: Record<
   'Developer tools': '#0e1116',
   'Design & frontend': '#e9a23b',
   'AI engineering': '#5b6270',
+  'Life & learning': '#e9a23b',
 };
 
 /** Published posts, newest first. Drafts are included only while running `npm run dev`. */

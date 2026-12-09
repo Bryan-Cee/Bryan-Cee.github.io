@@ -1,0 +1,220 @@
+---
+import { Image } from 'astro:assets';
+import type { Publication } from '../lib/publications';
+import { formatDate, readingTime } from '../lib/posts';
+import VideoPreview from './VideoPreview.astro';
+import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+  publication: Publication;
+}
+
+const { publication } = Astro.props;
+const { article, video, title, topic, featured } = publication;
+const titleId = `title-${publication.id}`;
+---
+
+<article class="publication-card" aria-labelledby={titleId}>
+  {(video || article?.data.cover) && (
+    <div class="publication-card__media">
+      {video ? (
+        <VideoPreview
+          video={video}
+          showLink={false}
+          sizes="(min-width: 1048px) 324px, (min-width: 708px) calc((100vw - 164px) / 2), calc(100vw - 96px)"
+        />
+      ) : (
+        <Image
+          class="publication-card__cover"
+          src={article!.data.cover!}
+          alt=""
+          widths={
+            article!.data.cover!.format === 'svg' ? undefined : [480, 960, 1600]
+          }
+          sizes="(min-width: 1048px) 324px, (min-width: 708px) calc((100vw - 164px) / 2), calc(100vw - 96px)"
+          loading="lazy"
+        />
+      )}
+    </div>
+  )}
+  <div class="publication-card__details">
+    <header class="publication-card__header">
+      <div class="publication-card__meta">
+        <span>{topic}</span>
+        <span>
+          {article && video ? 'Article & video' : article ? 'Article' : 'Video'}
+        </span>
+        {featured && <span class="tag">FEATURED</span>}
+      </div>
+      <h3 id={titleId}>
+        {article ? <a href={`/blog/${article.id}/`}>{title}</a> : title}
+      </h3>
+      {article && (
+        <div class="publication-card__meta">
+          <time datetime={article.data.date.toISOString()}>
+            {formatDate(article.data.date)}
+          </time>
+          <span>{readingTime(article.body)}</span>
+        </div>
+      )}
+    </header>
+    {article && (
+      <p class="body publication-card__excerpt">{article.data.excerpt}</p>
+    )}
+    {article?.data.draft && (
+      <span class="publication-card__draft">
+        Draft article · only visible in dev
+      </span>
+    )}
+    <footer class="publication-card__actions">
+      {article && (
+        <a class="btn btn--outline" href={`/blog/${article.id}/`}>
+          Read<span class="sr-only"> about {title}</span>
+        </a>
+      )}
+      {video && (
+        <a
+          class="btn btn--outline"
+          href={`https://www.youtube.com/watch?v=${video.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <SocialIcon
+            name="youtube"
+            defineSymbol
+            namespace={`publication-video-${video.id}`}
+          />
+          Watch
+          <span class="sr-only">
+            {' '}
+            on YouTube: {video.title} (opens in a new tab)
+          </span>
+        </a>
+      )}
+      {video && <p class="publication-card__notice">Playing loads YouTube.</p>}
+    </footer>
+  </div>
+</article>
+
+<style>
+  .publication-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-inline-size: 0;
+    padding: 24px;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .publication-card__cover {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+  .publication-card__media,
+  .publication-card__details {
+    min-inline-size: 0;
+  }
+  .publication-card__details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 16px;
+  }
+  .publication-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .publication-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    color: var(--muted);
+    font: 12px var(--font-mono);
+  }
+  h3 {
+    font-size: 24px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--amber);
+    text-underline-offset: 4px;
+  }
+  .publication-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block-start: auto;
+    padding-block-start: 8px;
+  }
+  .publication-card__draft {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--border);
+    font: 11px var(--font-mono);
+  }
+  .publication-card__notice {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  :global([data-view='list']) .publication-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding: 16px;
+  }
+  :global([data-view='list'])
+    .publication-card:has(> .publication-card__media):not(:has(iframe)) {
+    grid-template-columns: minmax(88px, min(22%, 160px)) minmax(0, 1fr);
+  }
+  :global([data-view='list']) .publication-card__details,
+  :global([data-view='list']) .publication-card__header {
+    gap: 8px;
+  }
+  :global([data-view='list']) h3 {
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  :global([data-view='list']) .publication-card__meta {
+    gap: 4px 8px;
+    font-size: 11px;
+  }
+  :global([data-view='list']) .publication-card__excerpt {
+    display: none;
+  }
+  :global([data-view='list']) .publication-card__actions {
+    align-items: center;
+    gap: 8px 12px;
+    padding: 0;
+  }
+  :global([data-view='list']) .publication-card__actions .btn {
+    min-block-size: 44px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  :global([data-view='list']) .publication-card__notice {
+    flex-basis: auto;
+    font-size: 12px;
+  }
+  :global([data-view='list']) .publication-card :global(.video-preview__icon) {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+  :global([data-view='list']) .publication-card :global(.video-preview__label) {
+    display: none;
+  }
+</style>

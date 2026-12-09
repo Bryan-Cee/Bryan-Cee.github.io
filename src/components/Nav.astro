@@ -3,11 +3,10 @@ import LogoMark from './LogoMark.astro';
 import ThemeControl from './ThemeControl.astro';
 import MobileNav from './MobileNav.astro';
 import SocialIcon from './SocialIcon.astro';
-import ExploreNav from './ExploreNav.astro';
 import { site } from '../data/site';
 
 interface Props {
-  current?: 'home' | 'blog' | 'content' | 'lab';
+  current?: 'home' | 'blog' | 'lab';
 }
 const { current = 'home' } = Astro.props;
 const onHome = current === 'home';
@@ -17,8 +16,7 @@ const section = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 const links = secondary
   ? [
       { label: 'Portfolio', href: '/' },
-      { label: 'Blog', href: '/blog/' },
-      { label: 'Videos & posts', href: '/content/' },
+      { label: 'Blog & videos', href: '/blog/' },
       { label: 'The Lab', href: '/lab/' },
     ]
   : [
@@ -26,6 +24,8 @@ const links = secondary
       { label: 'Design', href: section('design') },
       { label: 'Experience', href: section('experience') },
       { label: 'Services', href: section('services') },
+      { label: 'Blog & videos', href: '/blog/' },
+      { label: 'The Lab', href: '/lab/' },
     ];
 ---
 
@@ -55,7 +55,6 @@ const links = secondary
           </a>
         </li>
       ))}
-      {!secondary && <ExploreNav current={current} />}
     </ol>
     <a class="btn btn--amber nav__contact" href={`mailto:${site.email}`}>
       <SocialIcon name="email" defineSymbol />
