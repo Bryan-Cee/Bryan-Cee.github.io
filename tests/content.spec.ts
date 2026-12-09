@@ -307,6 +307,88 @@ test('list rows are smaller than grid cards and retain Read and Watch actions', 
   await expect(page).toHaveURL(/\/blog\/hello-world\/$/);
 });
 
+test('masonry packs natural-height cards and responds to content, filters and viewport changes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto('/blog/');
+  const grid = page.locator('#publications');
+  const cards = grid.locator('.publication-card');
+  const order = await grid
+    .locator('[data-publication]')
+    .evaluateAll((items) =>
+      items.map((item) => item.getAttribute('data-publication')),
+    );
+  const excerpt = cards.first().locator('.publication-card__excerpt');
+  const original = await excerpt.textContent();
+  await excerpt.evaluate((element) => {
+    element.textContent =
+      'A longer article description with more to say. '.repeat(24);
+  });
+  const positions = () =>
+    cards.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { x, y, width, height, bottom } = element.getBoundingClientRect();
+        return { x, y, width, height, bottom };
+      }),
+    );
+  await expect
+    .poll(async () => {
+      const [long, short, next] = await positions();
+      return (
+        long.height > short.height + 100 &&
+        Math.abs(next.x - short.x) < 1 &&
+        next.y >= short.bottom &&
+        next.y < long.bottom
+      );
+    })
+    .toBe(true);
+
+  await excerpt.evaluate((element, text) => {
+    element.textContent = text;
+  }, original);
+  await expect
+    .poll(async () => {
+      const [first, second, third] = await positions();
+      return Math.abs(first.x - third.x) < 1
+        ? third.y >= first.bottom && third.y < second.bottom
+        : Math.abs(second.x - third.x) < 1 &&
+            third.y >= second.bottom &&
+            third.y < first.bottom;
+    })
+    .toBe(true);
+
+  await page
+    .getByRole('button', { name: 'Life & learning', exact: true })
+    .click();
+  await expect
+    .poll(async () => {
+      const first = await cards.first().boundingBox();
+      const collection = await grid.boundingBox();
+      return Math.abs(first!.y - collection!.y);
+    })
+    .toBeLessThan(1);
+  await page.getByRole('button', { name: 'All topics', exact: true }).click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect
+    .poll(async () => {
+      const boxes = await positions();
+      return boxes.every(
+        (box, index) =>
+          index === 0 ||
+          (box.x === boxes[0].x && box.y >= boxes[index - 1].bottom),
+      );
+    })
+    .toBe(true);
+  expect(
+    await grid
+      .locator('[data-publication]')
+      .evaluateAll((items) =>
+        items.map((item) => item.getAttribute('data-publication')),
+      ),
+  ).toEqual(order);
+});
+
 test('list playback expands the player and switching layouts preserves it', async ({
   page,
   context,

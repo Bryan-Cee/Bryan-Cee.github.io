@@ -26,10 +26,68 @@ const { publications, id } = Astro.props;
   ))}
 </ul>
 
+<script>
+  const nativeMasonry =
+    CSS.supports('display', 'grid-lanes') ||
+    CSS.supports('grid-template-rows', 'masonry');
+
+  if (!nativeMasonry) {
+    for (const grid of document.querySelectorAll<HTMLElement>(
+      '.publication-grid',
+    )) {
+      const items = [...grid.querySelectorAll<HTMLElement>(':scope > li')];
+      let frame = 0;
+      let width = grid.getBoundingClientRect().width;
+
+      const layout = () => {
+        frame = 0;
+        if (grid.dataset.view !== 'grid') {
+          delete grid.dataset.masonry;
+          return;
+        }
+        const gap = parseFloat(getComputedStyle(grid).columnGap);
+        const spans = items.map((item) =>
+          item.hidden
+            ? 0
+            : Math.ceil(
+                item.firstElementChild!.getBoundingClientRect().height + gap,
+              ),
+        );
+        grid.dataset.masonry = '';
+        items.forEach((item, index) => {
+          item.style.setProperty('--masonry-span', String(spans[index]));
+        });
+      };
+
+      const scheduleLayout = () => {
+        if (!frame) frame = requestAnimationFrame(layout);
+      };
+
+      const resize = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target !== grid || entry.contentRect.width !== width) {
+            if (entry.target === grid) width = entry.contentRect.width;
+            scheduleLayout();
+          }
+        }
+      });
+      resize.observe(grid);
+      items.forEach((item) => resize.observe(item.firstElementChild!));
+      new MutationObserver(scheduleLayout).observe(grid, {
+        attributes: true,
+        attributeFilter: ['hidden', 'data-view'],
+        subtree: true,
+      });
+      layout();
+    }
+  }
+</script>
+
 <style>
   .publication-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    align-items: start;
     gap: 20px;
     margin: 0;
     padding: 0;
@@ -37,6 +95,23 @@ const { publications, id } = Astro.props;
   }
   li {
     min-inline-size: 0;
+  }
+  .publication-grid[data-view='grid'][data-masonry] {
+    grid-auto-rows: 1px;
+    row-gap: 0;
+  }
+  .publication-grid[data-view='grid'][data-masonry] > li {
+    grid-row-end: span var(--masonry-span);
+  }
+  @supports (display: grid-lanes) {
+    .publication-grid[data-view='grid'] {
+      display: grid-lanes;
+    }
+  }
+  @supports (grid-template-rows: masonry) {
+    .publication-grid[data-view='grid'] {
+      grid-template-rows: masonry;
+    }
   }
   .publication-grid[data-view='list'] {
     grid-template-columns: minmax(0, 1fr);
