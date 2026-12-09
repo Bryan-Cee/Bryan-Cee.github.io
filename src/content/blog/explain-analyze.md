@@ -6,6 +6,8 @@ topic: 'Developer tools'
 featured: false
 draft: true
 playground: true
+cover: '../../assets/blog/explain-analyze.svg'
+coverAlt: 'Illustrative query inspector: a sequential scan reads 500,000 orders and filters out 499,991 to return nine. Example execution time: 41.506 milliseconds.'
 ---
 
 Is one page in your app slow, and you can't figure out why? The code looks fine. Nothing changed. But users are waiting, and you're guessing.

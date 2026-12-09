@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { Publication } from '../lib/publications';
 import { formatDate, readingTime } from '../lib/posts';
 import VideoPreview from './VideoPreview.astro';
@@ -23,10 +24,14 @@ const titleId = `title-${publication.id}`;
           sizes="(min-width: 1048px) 324px, (min-width: 708px) calc((100vw - 164px) / 2), calc(100vw - 96px)"
         />
       ) : (
-        <img
+        <Image
           class="publication-card__cover"
-          src={article!.data.cover}
+          src={article!.data.cover!}
           alt=""
+          widths={
+            article!.data.cover!.format === 'svg' ? undefined : [480, 960, 1600]
+          }
+          sizes="(min-width: 1048px) 324px, (min-width: 708px) calc((100vw - 164px) / 2), calc(100vw - 96px)"
           loading="lazy"
         />
       )}
@@ -105,6 +110,7 @@ const titleId = `title-${publication.id}`;
   .publication-card__cover {
     display: block;
     inline-size: 100%;
+    block-size: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     border-radius: 16px;

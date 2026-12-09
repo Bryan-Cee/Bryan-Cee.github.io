@@ -4,6 +4,9 @@ excerpt: "A place for tech, work, learning, and life beyond the code. Here's wha
 date: 2026-11-28
 topic: 'Life & learning'
 featured: true
+cover: '../../assets/blog/hello-world.webp'
+coverAlt: 'An open notebook, pens, coffee and a plant on a wooden desk.'
+coverCredit: 'Photo: Kelly Sikkema / Unsplash'
 ---
 
 I've been building software <span data-experience-years data-experience-prefix="for ">since November 2018</span>: product interfaces for startups and nonprofits, full-stack apps, and the developer tools and CI/CD systems behind a monorepo of 4,000+ packages at Microsoft.

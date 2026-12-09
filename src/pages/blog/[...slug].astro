@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
@@ -19,7 +20,17 @@ export async function getStaticPaths() {
 
 const { post, posts } = Astro.props;
 const { Content } = await render(post);
-const { title, excerpt, date, topic, cover, draft, playground } = post.data;
+const {
+  title,
+  excerpt,
+  date,
+  topic,
+  cover,
+  coverAlt = '',
+  coverCredit,
+  draft,
+  playground,
+} = post.data;
 const video = videos.find((candidate) => candidate.id === post.data.videoId);
 const more = posts
   .filter((p) => p.id !== post.id && p.data.topic === topic)
@@ -55,9 +66,20 @@ const more = posts
   </header>
 
   {cover && (
-    <div class="container cover-wrap">
-      <img class="cover" src={cover} alt="" />
-    </div>
+    <figure class="container cover-wrap">
+      <Image
+        class="cover"
+        src={cover}
+        alt={coverAlt}
+        widths={cover.format === 'svg' ? undefined : [480, 960, 1600]}
+        sizes="(min-width: 1000px) 952px, calc(100vw - 48px)"
+        loading="eager"
+        fetchpriority="high"
+      />
+      {coverCredit && (
+        <figcaption class="cover-credit">{coverCredit}</figcaption>
+      )}
+    </figure>
   )}
 
   <main class="container">
@@ -158,13 +180,20 @@ const more = posts
 
   .cover-wrap {
     max-width: 1000px;
-    margin-top: -40px;
+    margin: -40px auto 0;
   }
   .cover {
+    display: block;
     width: 100%;
+    height: auto;
     border-radius: 24px;
     aspect-ratio: 16 / 9;
     object-fit: cover;
+  }
+  .cover-credit {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
   }
 
   .prose {

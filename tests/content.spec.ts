@@ -359,6 +359,49 @@ test('list playback expands the player and switching layouts preserves it', asyn
 test.describe('content without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
+  test('the published cover loads locally on cards and the article without JavaScript', async ({
+    page,
+    context,
+  }) => {
+    const externalImageRequests: string[] = [];
+    context.on('request', (request) => {
+      if (new URL(request.url()).hostname.endsWith('unsplash.com')) {
+        externalImageRequests.push(request.url());
+      }
+    });
+    for (const path of ['/', '/blog/']) {
+      await page.goto(path);
+      const card = page.getByRole('article', {
+        name: "Hello, world: why I'm starting this blog",
+        exact: true,
+      });
+      const cover = card.locator('.publication-card__cover');
+      await cover.scrollIntoViewIfNeeded();
+      await expect(cover).toHaveAttribute('srcset', /480w.*960w.*1600w/);
+      await cover.evaluate((image: HTMLImageElement) => image.decode());
+      const bounds = await cover.boundingBox();
+      expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 1);
+      await expect(cover).toHaveAttribute('loading', 'lazy');
+    }
+
+    await page.goto('/blog/hello-world/');
+    const cover = page.getByRole('img', {
+      name: 'An open notebook, pens, coffee and a plant on a wooden desk.',
+    });
+    await expect(cover).toBeVisible();
+    await cover.evaluate((image: HTMLImageElement) => image.decode());
+    await expect(cover).toHaveAttribute('fetchpriority', 'high');
+    await expect(cover).toHaveAttribute('loading', 'eager');
+    await expect(cover).toHaveAttribute('srcset', /480w.*960w.*1600w/);
+    await expect(page.locator('.cover-credit')).toHaveText(
+      'Photo: Kelly Sikkema / Unsplash',
+    );
+    expect(externalImageRequests).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
+  });
+
   test('video thumbnails retain usable YouTube links without play buttons', async ({
     page,
   }) => {

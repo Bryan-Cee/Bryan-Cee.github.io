@@ -7,7 +7,9 @@ date: 2026-12-01
 topic: 'Developer tools' # or "Design & frontend", "AI engineering", "Life & learning"
 featured: false # true = shown in the big card on the blog page (newest featured post wins)
 draft: true # true = only visible in `npm run dev`
-# cover: "/images/blog/my-post-cover.jpg" # optional, put the image in public/images/blog/
+# cover: "../../assets/blog/my-post-cover.jpg" # optional, relative to this Markdown file
+# coverAlt: "Describe the cover, or leave empty if decorative."
+# coverCredit: "Photo: photographer / source" # optional, shown below the cover
 # videoId: "kCHyPdytqH4" # optional, pairs this article with an existing video in src/data/content.ts
 ---
 

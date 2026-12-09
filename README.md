@@ -56,6 +56,21 @@ followed by other articles in date order and unpaired videos in data order.
 The Lab remains separate, and the previous `/content/` address redirects to
 `/blog/`. Existing article URLs do not change.
 
+## Article covers
+
+Put cover assets in `src/assets/blog/` and set `cover` to a path relative to the
+article, such as `../../assets/blog/my-cover.webp`. Use a 16:9 composition.
+Astro supplies intrinsic dimensions and responsive raster sizes for cards and
+article headers. SVG covers remain vectors. Optional `coverAlt` describes the
+article cover, and `coverCredit` appears beneath it.
+
+The Hello World cover is
+[Kelly Sikkema's notebook and coffee photograph](https://unsplash.com/photos/notebook-and-coffee-on-a-wooden-table-S2frPlgkA5M),
+used under the [Unsplash License](https://unsplash.com/license), cropped and
+converted to WebP. The EXPLAIN ANALYZE cover is an original SVG query-inspector
+illustration using the article's sample SQL, row counts and execution time.
+It is not a screenshot or a new benchmark.
+
 ## Company logos
 
 The full-width homepage logo carousel uses the companies from the experience
