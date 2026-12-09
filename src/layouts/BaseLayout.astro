@@ -74,6 +74,31 @@ const socialImageAlt = `${site.brand} brand logo`;
   <body>
     <SignalCursor />
     <slot />
+    <script>
+      import { experienceStartYear, experienceStartMonth } from '../data/site';
+
+      const updateExperienceYears = () => {
+        const now = new Date();
+        const months =
+          (now.getUTCFullYear() - experienceStartYear) * 12 +
+          now.getUTCMonth() +
+          1 -
+          experienceStartMonth;
+        const years = Math.max(0, Math.floor(months / 12));
+        const duration = `${years}+ ${years === 1 ? 'year' : 'years'}`;
+        document
+          .querySelectorAll<HTMLElement>('[data-experience-years]')
+          .forEach((element) => {
+            element.textContent = `${element.dataset.experiencePrefix ?? ''}${duration}`;
+          });
+      };
+
+      updateExperienceYears();
+      window.addEventListener('pageshow', updateExperienceYears);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateExperienceYears();
+      });
+    </script>
     {import.meta.env.PROD && (
       <script
         is:inline

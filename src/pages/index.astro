@@ -10,6 +10,7 @@ import SocialIcon from '../components/SocialIcon.astro';
 import PublicationGrid from '../components/PublicationGrid.astro';
 import FollowAlong from '../components/FollowAlong.astro';
 import CompanyCarousel from '../components/CompanyCarousel.astro';
+import ExperienceYears from '../components/ExperienceYears.astro';
 import {
   site,
   focus,
@@ -46,7 +47,7 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
     <section id="top" class="container hero">
       <div class="hero__text">
         <div class="eyebrow">
-          Software engineer · Microsoft · since November 2018
+          Software engineer · Microsoft · <ExperienceYears />
         </div>
         <h1 class="h1">
           I help teams ship software faster and create better experiences for
@@ -55,10 +56,10 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
         </h1>
         <p class="lead">
           I'm Bryce, a software engineer at Microsoft. I've been building
-          software since November 2018. I turn ideas into fast, accessible
-          products and improve the systems teams use to build and ship software.
-          My work includes AI-assisted workflows that save around 200
-          engineering hours a quarter.
+          software <ExperienceYears prefix="for " />. I turn ideas into fast,
+          accessible products and improve the systems teams use to build and
+          ship software. My work includes AI-assisted workflows that save around
+          200 engineering hours a quarter.
         </p>
         <div class="btn-row">
           <a class="btn btn--paper" href="#work">
@@ -129,7 +130,16 @@ const cvRequestHref = `mailto:${site.email}?subject=${encodeURIComponent(cvReque
               {f.highlight && <span class="tag">BEYOND WORK</span>}
             </div>
             <h3 style="font-size: 24px">{f.title}</h3>
-            <p class="body">{f.text}</p>
+            <p class="body">
+              {f.text}
+              {f.experienceSuffix && (
+                <>
+                  {' '}
+                  <ExperienceYears prefix="for " />
+                  {f.experienceSuffix}
+                </>
+              )}
+            </p>
           </div>
         ))}
       </div>

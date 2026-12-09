@@ -6,7 +6,7 @@ topic: 'Life & learning'
 featured: true
 ---
 
-I've been building software since November 2018: product interfaces for startups and nonprofits, full-stack apps, and the developer tools and CI/CD systems behind a monorepo of 4,000+ packages at Microsoft.
+I've been building software <span data-experience-years data-experience-prefix="for ">since November 2018</span>: product interfaces for startups and nonprofits, full-stack apps, and the developer tools and CI/CD systems behind a monorepo of 4,000+ packages at Microsoft.
 
 I enjoy that work, but it isn't the whole story. I want this to be a place for tech and life: what I'm building, what I'm learning, and what happens beyond the screen.
 

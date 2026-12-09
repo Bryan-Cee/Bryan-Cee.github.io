@@ -1,5 +1,8 @@
 // All the portfolio's facts live here, so you can update them without touching layout code.
 
+export const experienceStartYear = 2018;
+export const experienceStartMonth = 11;
+
 export const site = {
   name: 'Brian Cheruiyot',
   brand: 'Bryce Cee',
@@ -35,7 +38,9 @@ export const focus = [
   },
   {
     title: 'Work & learning',
-    text: "Lessons from building software, the questions I'm asking now, and the skills I'm learning next.",
+    text: 'Lessons from building software',
+    experienceSuffix:
+      ", the questions I'm asking now, and the skills I'm learning next.",
   },
 ];
 

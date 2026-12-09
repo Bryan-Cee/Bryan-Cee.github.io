@@ -70,3 +70,18 @@ color so it remains visible on both light and dark backgrounds.
 Hovering, keyboard focus and the pause control stop the animation. Touch and
 reduced-motion users get a natively scrollable row. Logos have no buttons or
 tooltips; roles and work summaries remain in the Experience section.
+
+## Experience years
+
+`experienceStartYear` and `experienceStartMonth` in `src/data/site.ts` define
+November 2018. Months are numbered 1-12. `ExperienceYears.astro` renders an
+evergreen "since November 2018" fallback. The base layout counts completed
+calendar months in UTC, then rounds down to whole years. The count increases
+each November, not each January; no start day is assumed.
+
+The count updates on page visits, page restoration and when a tab becomes
+visible, without requiring a new build.
+
+Use `<ExperienceYears />` in Astro templates, with `prefix="for "` where needed.
+Markdown can use `<span data-experience-years data-experience-prefix="for ">since November 2018</span>`.
+Keep static documents such as this README in the evergreen "since November 2018" form.
