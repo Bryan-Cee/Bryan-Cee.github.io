@@ -40,6 +40,51 @@ test('ordinary pages do not load the playground runtime', async ({ page }) => {
   }
 });
 
+test('the published article is discoverable and loads its playground without downloading Postgres', async ({
+  page,
+  context,
+}) => {
+  const title =
+    'Finding slow queries with EXPLAIN ANALYZE (and when to ask an AI)';
+  const downloads: string[] = [];
+  context.on('request', (request) => {
+    if (request.url().includes('pglite')) downloads.push(request.url());
+  });
+  for (const path of ['/', '/blog/']) {
+    await page.goto(path);
+    const card = page.getByRole('article', { name: title, exact: true });
+    await expect(card).toBeVisible();
+    await expect(
+      card.getByRole('link', { name: `Read about ${title}`, exact: true }),
+    ).toHaveAttribute('href', '/blog/explain-analyze/');
+  }
+  await page
+    .getByRole('link', { name: `Read about ${title}`, exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/blog\/explain-analyze\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://iamcee.com/blog/explain-analyze/',
+  );
+  await expect(page.locator('.article-meta')).not.toContainText('DRAFT');
+  await expect(
+    page.getByRole('button', { name: 'Start playground', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('textbox', { name: 'SQL to run' }).first(),
+  ).toHaveValue(/EXPLAIN \(ANALYZE, BUFFERS\)/);
+  await page
+    .locator('img.cover')
+    .evaluate((image: HTMLImageElement) => image.decode());
+  const seed = page.locator('a[href="/examples/explain-analyze/seed.sql"]');
+  await expect(seed).toBeVisible();
+  const response = await page.request.get((await seed.getAttribute('href'))!);
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('CREATE TABLE');
+  expect(downloads).toEqual([]);
+});
+
 test.describe('playground controls', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/blog/hello-world/');

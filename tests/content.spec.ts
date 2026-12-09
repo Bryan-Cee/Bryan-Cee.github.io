@@ -205,7 +205,7 @@ test('topic and format filters intersect, stop hidden players and allow replay',
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(card).toBeHidden();
   await expect(page.locator('iframe')).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('1 entry shown.');
+  await expect(page.getByRole('status')).toHaveText('2 entries shown.');
   await formats.getByRole('button', { name: 'Watch', exact: true }).click();
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: `Play ${videos[0].title}` }).click();
@@ -221,7 +221,7 @@ test('topic and format filters intersect, stop hidden players and allow replay',
   await formats
     .getByRole('button', { name: 'All formats', exact: true })
     .click();
-  await expect(page.getByRole('status')).toHaveText('3 entries shown.');
+  await expect(page.getByRole('status')).toHaveText('4 entries shown.');
 });
 
 test('the keyboard view switch keeps focus and filters, with grid restored on reload', async ({

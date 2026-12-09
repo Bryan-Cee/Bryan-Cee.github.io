@@ -1,10 +1,10 @@
 ---
 title: 'Finding slow queries with EXPLAIN ANALYZE (and when to ask an AI)'
 excerpt: 'Read Postgres query plans, investigate missing indexes and stale statistics, and use AI to help without guessing. Includes a live playground.'
-date: 2026-12-08
+date: 2026-12-09
 topic: 'Developer tools'
 featured: false
-draft: true
+draft: false
 playground: true
 cover: '../../assets/blog/explain-analyze.svg'
 coverAlt: 'Illustrative query inspector: a sequential scan reads 500,000 orders and filters out 499,991 to return nine. Example execution time: 41.506 milliseconds.'
