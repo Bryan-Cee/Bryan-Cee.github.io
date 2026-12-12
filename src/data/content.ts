@@ -2,6 +2,7 @@ import type { ImageMetadata } from 'astro';
 import type { topics } from './site';
 import postgresIndexesThumbnail from '../assets/videos/postgres-indexes.jpg';
 import copilotMemoryThumbnail from '../assets/videos/copilot-agentic-memory.jpg';
+import explainAnalyzeThumbnail from '../assets/videos/explain-analyze.jpg';
 
 export interface Video {
   id: string;
@@ -12,6 +13,12 @@ export interface Video {
 }
 
 export const videos: Video[] = [
+  {
+    id: '5g_KPD0Jik8',
+    title: 'Almost 300\u00d7 Faster: Fixing a Slow Postgres Query',
+    topic: 'Developer tools',
+    thumbnail: explainAnalyzeThumbnail,
+  },
   {
     id: 'kCHyPdytqH4',
     title: 'Postgres Indexes Explained',

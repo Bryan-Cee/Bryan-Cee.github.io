@@ -3,6 +3,12 @@ import { expect, test } from '@playwright/test';
 const videos = [
   { id: 'kCHyPdytqH4', title: 'Postgres Indexes Explained' },
   {
+    id: '5g_KPD0Jik8',
+    title: 'Almost 300\u00d7 Faster: Fixing a Slow Postgres Query',
+    articleTitle:
+      'Finding slow queries with EXPLAIN ANALYZE (and when to ask an AI)',
+  },
+  {
     id: 'XuoFQx17F2c',
     title: 'Building an Agentic Memory System for GitHub Copilot: How it Works',
   },
@@ -61,11 +67,14 @@ test('both pages show published videos without contacting YouTube', async ({
   for (const path of ['/', '/blog/']) {
     await page.goto(path);
     const cards = page.locator('[data-publication]:has([data-video-id])');
-    await expect(cards).toHaveCount(2);
+    await expect(cards).toHaveCount(videos.length);
     for (const [index, video] of videos.entries()) {
       const card = cards.nth(index);
       await expect(
-        card.getByRole('heading', { name: video.title, exact: true }),
+        card.getByRole('heading', {
+          name: video.articleTitle ?? video.title,
+          exact: true,
+        }),
       ).toBeVisible();
       await expect(
         card.getByRole('button', { name: `Play ${video.title}`, exact: true }),
@@ -146,10 +155,9 @@ test('keyboard activation loads only the selected inline player and preserves it
       await expect(play).toHaveCount(0);
       await expect(page.locator('iframe')).toHaveCount(index + 1);
       await expect.poll(() => embedRequests.length).toBe(index + 1);
-      await expect(card.getByRole('link')).toHaveAttribute(
-        'href',
-        `https://www.youtube.com/watch?v=${video.id}`,
-      );
+      await expect(
+        card.getByRole('link', { name: /^Watch on YouTube/ }),
+      ).toHaveAttribute('href', `https://www.youtube.com/watch?v=${video.id}`);
       const after = await player.boundingBox();
       expect(after!.height).toBeCloseTo(before!.height, 0);
       expect(new URL(page.url()).pathname).toBe(path);
@@ -160,6 +168,53 @@ test('keyboard activation loads only the selected inline player and preserves it
       ),
     ).toBe(true);
   }
+});
+
+test('the query article and video share one entry and play on the article', async ({
+  page,
+  context,
+}) => {
+  const video = videos[1];
+  await context.route('https://www.youtube-nocookie.com/embed/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Player</title>' }),
+  );
+  for (const path of ['/', '/blog/']) {
+    await page.goto(path);
+    const card = page.getByRole('article', {
+      name: video.articleTitle,
+      exact: true,
+    });
+    await expect(card).toHaveCount(1);
+    await expect(
+      card.getByText('Article & video', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      card.getByRole('link', { name: /^Read about/ }),
+    ).toHaveAttribute('href', '/blog/explain-analyze/');
+    await expect(
+      card.getByRole('link', { name: /^Watch on YouTube/ }),
+    ).toHaveAttribute('href', `https://www.youtube.com/watch?v=${video.id}`);
+    if (path === '/blog/') {
+      const formats = page.getByRole('group', { name: 'Filter by format' });
+      for (const format of ['Read', 'Watch']) {
+        await formats
+          .getByRole('button', { name: format, exact: true })
+          .click();
+        await expect(card).toBeVisible();
+      }
+    }
+  }
+  await page
+    .getByRole('link', { name: /^Read about Finding slow queries/ })
+    .click();
+  await expect(page).toHaveURL(/\/blog\/explain-analyze\/$/);
+  const player = page.getByRole('region', { name: 'Watch this story' });
+  await expect(player.locator('iframe')).toHaveCount(0);
+  await player.getByRole('button', { name: `Play ${video.title}` }).click();
+  await expect(player.locator('iframe')).toHaveAttribute(
+    'src',
+    `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0`,
+  );
 });
 
 test('the YouTube link stays available if the embedded player is blocked', async ({
@@ -217,7 +272,7 @@ test('topic and format filters intersect, stop hidden players and allow replay',
   await expect(page.getByRole('status')).toHaveText('0 entries shown.');
   await expect(page.locator('iframe')).toHaveCount(0);
   await topics.getByRole('button', { name: 'All topics', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('2 entries shown.');
+  await expect(page.getByRole('status')).toHaveText('3 entries shown.');
   await formats
     .getByRole('button', { name: 'All formats', exact: true })
     .click();
@@ -298,7 +353,7 @@ test('list rows are smaller than grid cards and retain Read and Watch actions', 
   }
   await expect(
     page.getByRole('link', { name: /^Watch on YouTube/ }),
-  ).toHaveCount(2);
+  ).toHaveCount(videos.length);
   await page
     .getByRole('link', {
       name: "Read about Hello, world: why I'm starting this blog",
@@ -490,7 +545,7 @@ test.describe('content without JavaScript', () => {
     for (const path of ['/', '/blog/']) {
       await page.goto(path);
       const cards = page.locator('[data-publication]:has([data-video-id])');
-      await expect(cards).toHaveCount(2);
+      await expect(cards).toHaveCount(videos.length);
       for (const [index, video] of videos.entries()) {
         const card = cards.nth(index);
         const link = card.getByRole('link', { name: /^Watch on YouTube/ });
@@ -504,6 +559,13 @@ test.describe('content without JavaScript', () => {
       }
       await expect(page.locator('iframe')).toHaveCount(0);
     }
+    await page.goto('/blog/explain-analyze/');
+    const player = page.getByRole('region', { name: 'Watch this story' });
+    await expect(
+      player.getByRole('link', { name: /^Watch on YouTube/ }),
+    ).toHaveAttribute('href', 'https://www.youtube.com/watch?v=5g_KPD0Jik8');
+    await expect(player.getByRole('button')).toHaveCount(0);
+    await expect(player.locator('iframe')).toHaveCount(0);
   });
 
   test('the old content address redirects without JavaScript and native article links still work', async ({

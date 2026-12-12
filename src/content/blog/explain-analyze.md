@@ -6,6 +6,7 @@ topic: 'Developer tools'
 featured: false
 draft: false
 playground: true
+videoId: '5g_KPD0Jik8'
 cover: '../../assets/blog/explain-analyze.svg'
 coverAlt: 'Illustrative query inspector: a sequential scan reads 500,000 orders and filters out 499,991 to return nine. Example execution time: 41.506 milliseconds.'
 ---
